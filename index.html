@@ -81,6 +81,16 @@
             background: linear-gradient(135deg, #002d62 0%, #001a3a 45%, #3b0710 55%, #ce1126 100%);
         }
 
+        /* Móvil: dos marcadores lado a lado */
+        @media (max-width: 640px) {
+            .dynamic-score { font-size: calc(3rem * var(--font-scale)); }
+            .dynamic-title { font-size: calc(0.95rem * var(--font-scale)); }
+            .dynamic-sub { font-size: calc(0.8rem * var(--font-scale)); }
+        }
+        /* Intensidad de botones y tantos (ajustable en Configuración) */
+        .tone-btn { filter: brightness(var(--btn-int, 1)); }
+        .tone-score { filter: brightness(var(--score-int, 1)); }
+
         /* Tarjetas Translúcidas */
         .glass-card {
             background: rgba(15, 23, 42, 0.65);
@@ -145,8 +155,15 @@
     <div id="confetti-layer" class="fixed inset-0 pointer-events-none z-40 hidden overflow-hidden"></div>
 
     <!-- Contenedor Principal -->
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 flex flex-col min-h-screen justify-between">
+    <div id="app-root" class="max-w-6xl mx-auto px-3 sm:px-6 py-4 flex flex-col min-h-screen justify-between">
         
+        <div class="mb-3">
+            <button onclick="openModal('modal-cultura')" class="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-blue-800 to-red-700 hover:from-blue-700 hover:to-red-600 font-extrabold text-sm shadow-lg border border-white/20 flex items-center justify-center gap-2 transition active:scale-95">
+                    <span>📖</span>
+                    <span>Reglas e Historia</span>
+                </button>
+        </div>
+
         <!-- BARRA SUPERIOR / ENCABEZADO -->
         <header class="glass-card rounded-2xl p-3 sm:p-4 mb-4 shadow-xl flex flex-wrap items-center justify-between gap-3">
             <!-- Identidad y Logo Ficha Dominicana -->
@@ -193,14 +210,11 @@
                     <span>QR / Compartir</span>
                 </button>
 
-                <button onclick="openModal('modal-cultura')" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl bg-gradient-to-r from-blue-800 to-red-700 hover:from-blue-700 hover:to-red-600 font-extrabold text-sm shadow-lg border border-white/20 flex items-center justify-center gap-2 transition active:scale-95">
-                    <span>📖</span>
-                    <span>Reglas e Historia</span>
-                </button>
+                
 
                 <button onclick="openModal('modal-estilo')" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 font-extrabold text-sm border border-white/15 flex items-center justify-center gap-2 transition active:scale-95">
-                    <span>🎨</span>
-                    <span>Apariencia</span>
+                    <span>⚙️</span>
+                    <span>Configuración</span>
                 </button>
 
                 <button id="btn-sound" onclick="toggleSound()" title="Activar/Desactivar sonido de ficha" class="px-3.5 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-amber-400 text-base font-bold transition active:scale-95">
@@ -253,10 +267,10 @@
         </section>
 
         <!-- MARCADOR PRINCIPAL (PIZARRA DE PUNTOS) -->
-        <main class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 flex-grow">
+        <main class="grid grid-cols-2 gap-2 sm:gap-4 mb-4 flex-grow">
             
             <!-- EQUIPO / JUGADOR A -->
-            <div id="card-team-a" class="glass-card rounded-3xl p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden border-2 border-blue-500/40 shadow-2xl">
+            <div id="card-team-a" class="glass-card rounded-3xl p-2.5 sm:p-6 flex flex-col justify-between relative overflow-hidden border-2 border-blue-500/40 shadow-2xl">
                 <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-600 via-white to-blue-600"></div>
                 
                 <div>
@@ -265,7 +279,7 @@
                             <div class="flex flex-wrap items-center gap-2 mb-1.5">
                                 <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-blue-600/40 text-blue-200 border border-blue-400/30" id="label-badge-a">Pareja 1</span>
                                 <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/30" title="Partidas ganadas">🏆 Ganadas: <strong id="wins-a">0</strong></span>
-                                <span id="zapato-badge-a" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30" title="Partidas ganadas dejando al rival en 0">👞 Zapatos: <strong id="zapatos-a">0</strong></span>
+                                <span id="zapato-badge-a" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30" title="Partidas ganadas dejando al rival en 0">👞 Zapateras: <strong id="zapatos-a">0</strong></span>
                             </div>
                             <div id="names-container-a" class="flex flex-col sm:flex-row gap-2 mt-2">
                                 <input type="text" id="input-p1" onchange="updateNames()" placeholder="Jugador 1" class="dynamic-title font-extrabold bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/15 rounded-xl px-3.5 py-2 w-full focus:outline-none focus:ring-2 focus:ring-amber-400">
@@ -275,7 +289,7 @@
                     </div>
 
                     <div class="my-4 text-center py-5 rounded-2xl bg-black/30 border border-white/10 relative">
-                        <div id="score-a" class="dynamic-score font-black tracking-tighter select-none">0</div>
+                        <div id="score-a" class="tone-score dynamic-score font-black tracking-tighter select-none">0</div>
                         <div class="text-xs sm:text-sm text-slate-300 mt-2 font-medium">
                             Faltan <span id="rem-a" class="font-bold text-amber-400">200</span> pts para ganar
                         </div>
@@ -287,11 +301,11 @@
 
                 <!-- Botonera: Solo +30 y Anotar Mano Exacta (Bien Grandes) -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                    <button onclick="addPoints('A', 30, 'Pase Corrido / Capicúa (+30)')" class="sm:col-span-5 py-4 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-lg sm:text-xl border border-amber-200 shadow-lg flex items-center justify-center gap-2 active:scale-95 transition">
+                    <button onclick="addPoints('A', 30, 'Pase Corrido / Capicúa (+30)')" class="tone-btn sm:col-span-5 py-4 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-lg sm:text-xl border border-amber-200 shadow-lg flex items-center justify-center gap-2 active:scale-95 transition">
                         <span>⚡</span>
                         <span>+30</span>
                     </button>
-                    <button onclick="openScorePad('A')" class="sm:col-span-7 py-4 px-4 rounded-2xl bg-blue-600 hover:bg-blue-500 font-black text-base sm:text-lg shadow-lg border border-blue-300/30 flex items-center justify-center gap-2 active:scale-95 transition">
+                    <button onclick="openScorePad('A')" class="tone-btn sm:col-span-7 py-4 px-4 rounded-2xl bg-blue-600 hover:bg-blue-500 font-black text-base sm:text-lg shadow-lg border border-blue-300/30 flex items-center justify-center gap-2 active:scale-95 transition">
                         <span>➕</span>
                         <span>Anotar Mano Exacta</span>
                     </button>
@@ -299,7 +313,7 @@
             </div>
 
             <!-- EQUIPO / JUGADOR B -->
-            <div id="card-team-b" class="glass-card rounded-3xl p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden border-2 border-red-500/40 shadow-2xl">
+            <div id="card-team-b" class="glass-card rounded-3xl p-2.5 sm:p-6 flex flex-col justify-between relative overflow-hidden border-2 border-red-500/40 shadow-2xl">
                 <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-red-600 via-white to-red-600"></div>
                 
                 <div>
@@ -308,7 +322,7 @@
                             <div class="flex flex-wrap items-center gap-2 mb-1.5">
                                 <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-red-600/40 text-red-200 border border-red-400/30" id="label-badge-b">Pareja 2</span>
                                 <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/30" title="Partidas ganadas">🏆 Ganadas: <strong id="wins-b">0</strong></span>
-                                <span id="zapato-badge-b" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30" title="Partidas ganadas dejando al rival en 0">👞 Zapatos: <strong id="zapatos-b">0</strong></span>
+                                <span id="zapato-badge-b" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30" title="Partidas ganadas dejando al rival en 0">👞 Zapateras: <strong id="zapatos-b">0</strong></span>
                             </div>
                             <div id="names-container-b" class="flex flex-col sm:flex-row gap-2 mt-2">
                                 <input type="text" id="input-p3" onchange="updateNames()" placeholder="Jugador 3" class="dynamic-title font-extrabold bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/15 rounded-xl px-3.5 py-2 w-full focus:outline-none focus:ring-2 focus:ring-amber-400">
@@ -318,7 +332,7 @@
                     </div>
 
                     <div class="my-4 text-center py-5 rounded-2xl bg-black/30 border border-white/10 relative">
-                        <div id="score-b" class="dynamic-score font-black tracking-tighter select-none">0</div>
+                        <div id="score-b" class="tone-score dynamic-score font-black tracking-tighter select-none">0</div>
                         <div class="text-xs sm:text-sm text-slate-300 mt-2 font-medium">
                             Faltan <span id="rem-b" class="font-bold text-amber-400">200</span> pts para ganar
                         </div>
@@ -330,11 +344,11 @@
 
                 <!-- Botonera: Solo +30 y Anotar Mano Exacta (Bien Grandes) -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                    <button onclick="addPoints('B', 30, 'Pase Corrido / Capicúa (+30)')" class="sm:col-span-5 py-4 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-lg sm:text-xl border border-amber-200 shadow-lg flex items-center justify-center gap-2 active:scale-95 transition">
+                    <button onclick="addPoints('B', 30, 'Pase Corrido / Capicúa (+30)')" class="tone-btn sm:col-span-5 py-4 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-lg sm:text-xl border border-amber-200 shadow-lg flex items-center justify-center gap-2 active:scale-95 transition">
                         <span>⚡</span>
                         <span>+30</span>
                     </button>
-                    <button onclick="openScorePad('B')" class="sm:col-span-7 py-4 px-4 rounded-2xl bg-red-600 hover:bg-red-500 font-black text-base sm:text-lg shadow-lg border border-red-300/30 flex items-center justify-center gap-2 active:scale-95 transition">
+                    <button onclick="openScorePad('B')" class="tone-btn sm:col-span-7 py-4 px-4 rounded-2xl bg-red-600 hover:bg-red-500 font-black text-base sm:text-lg shadow-lg border border-red-300/30 flex items-center justify-center gap-2 active:scale-95 transition">
                         <span>➕</span>
                         <span>Anotar Mano Exacta</span>
                     </button>
@@ -424,7 +438,7 @@
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-xl font-black flex items-center gap-2">
                     <span>🎨</span>
-                    <span>Personalizar Apariencia</span>
+                    <span>Configuración</span>
                 </h3>
                 <button onclick="closeModal('modal-estilo')" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center font-bold">✕</button>
             </div>
@@ -484,6 +498,22 @@
                 </label>
             </div>
 
+            <div class="mb-5 space-y-4">
+                <label class="block text-sm font-bold text-slate-300">🔆 Controles de brillo e intensidad</label>
+                <div>
+                    <div class="flex items-center justify-between mb-1"><span class="text-xs font-bold text-slate-300">Brillo de la pantalla</span><span id="cfg-bright-label" class="text-xs font-extrabold text-amber-400">100%</span></div>
+                    <input type="range" id="cfg-bright" min="0.4" max="1.3" step="0.05" value="1" oninput="setAppearanceKey('brightness', parseFloat(this.value))" class="w-full accent-amber-500 cursor-pointer">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1"><span class="text-xs font-bold text-slate-300">Intensidad de los botones</span><span id="cfg-btn-label" class="text-xs font-extrabold text-amber-400">100%</span></div>
+                    <input type="range" id="cfg-btn" min="0.4" max="1.3" step="0.05" value="1" oninput="setAppearanceKey('buttonIntensity', parseFloat(this.value))" class="w-full accent-amber-500 cursor-pointer">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1"><span class="text-xs font-bold text-slate-300">Intensidad de los tantos</span><span id="cfg-score-label" class="text-xs font-extrabold text-amber-400">100%</span></div>
+                    <input type="range" id="cfg-score" min="0.4" max="1.3" step="0.05" value="1" oninput="setAppearanceKey('scoreIntensity', parseFloat(this.value))" class="w-full accent-amber-500 cursor-pointer">
+                </div>
+            </div>
+
             <button onclick="resetAppearance()" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold text-slate-300 border border-white/10 active:scale-95 transition">Restaurar Apariencia Original</button>
         </div>
     </div>
@@ -512,8 +542,8 @@
             <div class="overflow-y-auto pr-2 space-y-4 text-sm text-slate-200 leading-relaxed">
                 <div id="tab-content-reglas" class="space-y-3">
                     <div class="bg-slate-800/70 p-4 rounded-2xl border border-white/10">
-                        <h4 class="font-black text-amber-400 text-base mb-1">1. La Meta a 200 Puntos y el "Zapato"</h4>
-                        <p>En República Dominicana la partida oficial callejera se juega a <strong>200 puntos</strong>. Si una pareja o jugador alcanza los 200 puntos mientras el contrario se quedó en <strong>0 puntos</strong>, se le da un <em>"Zapato"</em> (o blanqueada), lo cual vale doble orgullo y en muchos colmados cuenta como partida doble.</p>
+                        <h4 class="font-black text-amber-400 text-base mb-1">1. La Meta a 200 Puntos y la "Zapatera"</h4>
+                        <p>En República Dominicana la partida oficial callejera se juega a <strong>200 puntos</strong>. Si una pareja o jugador alcanza los 200 puntos mientras el contrario se quedó en <strong>0 puntos</strong>, se le da una <em>"Zapatera"</em> (o blanqueada), lo cual vale doble orgullo y en muchos colmados cuenta como partida doble.</p>
                     </div>
 
                     <div class="bg-slate-800/70 p-4 rounded-2xl border border-white/10">
@@ -568,7 +598,7 @@
                                 <strong class="text-amber-300">Pasar con ficha:</strong> Hacer creer al rival que no tienes de un número o quedar trancado teniendo fichas jugables (falta grave).
                             </div>
                             <div class="bg-black/30 p-2.5 rounded-xl">
-                                <strong class="text-amber-300">Dar un Zapato:</strong> Ganar la partida completa dejando al equipo contrario con 0 puntos en la pizarra.
+                                <strong class="text-amber-300">Dar una Zapatera:</strong> Ganar la partida completa dejando al equipo contrario con 0 puntos en la pizarra.
                             </div>
                             <div class="bg-black/30 p-2.5 rounded-xl">
                                 <strong class="text-amber-300">Fallo:</strong> Cuando un jugador no tiene fichas de un número específico ("Estoy fallo al cinco").
@@ -587,7 +617,7 @@
         <div class="bg-gradient-to-b from-blue-950 via-slate-900 to-slate-950 border-2 border-amber-400 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl relative z-10">
             <div class="text-6xl mb-2 animate-bounce">🏆</div>
             <div id="winner-zapato-tag" class="hidden inline-block px-3.5 py-1 rounded-full bg-amber-500 text-slate-950 font-black text-xs uppercase tracking-wider mb-2 shadow">
-                👞 ¡ZAPATO DOMINICANO! (BLANQUEADA)
+                👞 ¡ZAPATERA DOMINICANA! (BLANQUEADA)
             </div>
             <h2 class="text-2xl sm:text-3xl font-black text-white mb-1">¡PARTIDA GANADA!</h2>
             <p id="winner-names" class="text-xl sm:text-2xl font-extrabold text-amber-400 mb-1.5">Pareja 1</p>
@@ -617,8 +647,8 @@
                     <strong id="winner-last-move" class="text-amber-300 truncate max-w-[210px]">—</strong>
                 </div>
                 <div class="flex justify-between pt-1 border-t border-white/10">
-                    <span>Total Ganadas / Zapatos:</span>
-                    <strong id="winner-series-stats" class="text-emerald-300">1 Ganada • 0 Zapatos</strong>
+                    <span>Total Ganadas / Zapateras:</span>
+                    <strong id="winner-series-stats" class="text-emerald-300">1 Ganada • 0 Zapateras</strong>
                 </div>
             </div>
 
@@ -636,7 +666,7 @@
         <div class="bg-slate-900 border border-white/20 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
             <div class="text-4xl mb-2">🔄</div>
             <h3 class="text-xl font-black text-white mb-2">¿Empezar Nueva Partida?</h3>
-            <p class="text-sm text-slate-300 mb-5">Los marcadores volverán a 0 y se limpiará el historial de manos actual (los nombres, ganadas y zapatos acumulados se mantienen).</p>
+            <p class="text-sm text-slate-300 mb-5">Los marcadores volverán a 0 y se limpiará el historial de manos actual (los nombres, ganadas y zapateras acumuladas se mantienen).</p>
             <div class="flex gap-3">
                 <button onclick="closeModal('modal-confirm-reset')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm active:scale-95 transition">Cancelar</button>
                 <button onclick="startNewGame(true)" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 font-black text-sm active:scale-95 transition">Sí, Reiniciar</button>
@@ -771,7 +801,10 @@
                 fontScale: 1,
                 textColor: '#ffffff',
                 bgTheme: 'theme-colmado',
-                customBg: null
+                customBg: null,
+                brightness: 1,
+                buttonIntensity: 1,
+                scoreIntensity: 1
             }
         };
 
@@ -987,7 +1020,7 @@
         function getCelebrationPhrase(winnerTeam, isZapato, lastMove) {
             if (isZapato) {
                 const zapatoPhrases = [
-                    '¡Le pusieron los patines y el zapato! Ni el colmadero lo creyó.',
+                    '¡Le pusieron los patines y la zapatera! Ni el colmadero lo creyó.',
                     '¡Blanqueada total en cero! Hoy no hubo piedad en esa mesa.'
                 ];
                 return zapatoPhrases[state.history.length % zapatoPhrases.length];
@@ -1148,7 +1181,7 @@
                 document.getElementById('loser-final-score').textContent = winnerTeam === 'A' ? state.scoreB : state.scoreA;
                 document.getElementById('winner-hands-total').textContent = state.history.length;
                 document.getElementById('winner-last-move').textContent = lastMove ? `${lastMove.teamName}: +${lastMove.points} (${lastMove.note})` : '—';
-                document.getElementById('winner-series-stats').textContent = `${winsCount} ${winsCount === 1 ? 'Ganada' : 'Ganadas'} • ${zapatosCount} ${zapatosCount === 1 ? 'Zapato' : 'Zapatos'}`;
+                document.getElementById('winner-series-stats').textContent = `${winsCount} ${winsCount === 1 ? 'Ganada' : 'Ganadas'} • ${zapatosCount} ${zapatosCount === 1 ? 'Zapatera' : 'Zapateras'}`;
 
                 const zapatoTag = document.getElementById('winner-zapato-tag');
                 if (isZapato) zapatoTag.classList.remove('hidden');
@@ -1278,8 +1311,26 @@
             showToast('🎨 Apariencia restaurada');
         }
 
+        function setAppearanceKey(key, value) {
+            state.appearance[key] = value;
+            applyAppearance();
+            saveState();
+        }
+
         function applyAppearance() {
             const root = document.documentElement;
+            const ap = state.appearance;
+            const bright = ap.brightness ?? 1;
+            const btnInt = ap.buttonIntensity ?? 1;
+            const scoreInt = ap.scoreIntensity ?? 1;
+            root.style.setProperty('--btn-int', btnInt);
+            root.style.setProperty('--score-int', scoreInt);
+            const appRoot = document.getElementById('app-root');
+            if (appRoot) appRoot.style.filter = `brightness(${bright})`;
+            [['cfg-bright', bright, 'cfg-bright-label'], ['cfg-btn', btnInt, 'cfg-btn-label'], ['cfg-score', scoreInt, 'cfg-score-label']].forEach(([id, val, lbl]) => {
+                const el = document.getElementById(id); if (el) el.value = val;
+                const t = document.getElementById(lbl); if (t) t.textContent = `${Math.round(val * 100)}%`;
+            });
             root.style.setProperty('--font-scale', state.appearance.fontScale);
             root.style.setProperty('--text-primary', state.appearance.textColor);
 
