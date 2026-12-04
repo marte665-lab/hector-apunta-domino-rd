@@ -282,8 +282,8 @@
                                 <span id="zapato-badge-a" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30" title="Partidas ganadas dejando al rival en 0">👞 Zapateras: <strong id="zapatos-a">0</strong></span>
                             </div>
                             <div id="names-container-a" class="flex flex-col sm:flex-row gap-2 mt-2">
-                                <input type="text" id="input-p1" onchange="updateNames()" placeholder="Jugador 1" class="dynamic-title font-extrabold bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/15 rounded-xl px-3.5 py-2 w-full focus:outline-none focus:ring-2 focus:ring-amber-400">
-                                <input type="text" id="input-p2" onchange="updateNames()" placeholder="Jugador 2 (Pareja)" class="dynamic-title font-extrabold bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/15 rounded-xl px-3.5 py-2 w-full focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <input type="text" id="input-p1" list="roster-options" onchange="updateNames()" placeholder="Jugador 1" class="dynamic-title font-extrabold bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/15 rounded-xl px-3.5 py-2 w-full focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <input type="text" id="input-p2" list="roster-options" onchange="updateNames()" placeholder="Jugador 2 (Pareja)" class="dynamic-title font-extrabold bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/15 rounded-xl px-3.5 py-2 w-full focus:outline-none focus:ring-2 focus:ring-amber-400">
                             </div>
                         </div>
                     </div>
@@ -325,8 +325,8 @@
                                 <span id="zapato-badge-b" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30" title="Partidas ganadas dejando al rival en 0">👞 Zapateras: <strong id="zapatos-b">0</strong></span>
                             </div>
                             <div id="names-container-b" class="flex flex-col sm:flex-row gap-2 mt-2">
-                                <input type="text" id="input-p3" onchange="updateNames()" placeholder="Jugador 3" class="dynamic-title font-extrabold bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/15 rounded-xl px-3.5 py-2 w-full focus:outline-none focus:ring-2 focus:ring-amber-400">
-                                <input type="text" id="input-p4" onchange="updateNames()" placeholder="Jugador 4 (Pareja)" class="dynamic-title font-extrabold bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/15 rounded-xl px-3.5 py-2 w-full focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <input type="text" id="input-p3" list="roster-options" onchange="updateNames()" placeholder="Jugador 3" class="dynamic-title font-extrabold bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/15 rounded-xl px-3.5 py-2 w-full focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <input type="text" id="input-p4" list="roster-options" onchange="updateNames()" placeholder="Jugador 4 (Pareja)" class="dynamic-title font-extrabold bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/15 rounded-xl px-3.5 py-2 w-full focus:outline-none focus:ring-2 focus:ring-amber-400">
                             </div>
                         </div>
                     </div>
@@ -376,7 +376,11 @@
                 </div>
             </div>
 
-            <div id="history-list" class="max-h-36 overflow-y-auto space-y-1.5 pr-1 text-xs sm:text-sm">
+            <div class="grid grid-cols-2 gap-2.5 mb-3">
+                <button onclick="openStats()" class="tone-btn py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-extrabold text-sm active:scale-95 transition">📊 Jugadores y Estadísticas</button>
+                <button onclick="requestHardReset()" class="py-3 rounded-xl bg-rose-900/80 hover:bg-rose-800 text-rose-200 font-extrabold text-sm border border-rose-500/30 active:scale-95 transition">🗑️ Reiniciar App</button>
+            </div>
+            <div id="history-list"' class="max-h-36 overflow-y-auto space-y-1.5 pr-1 text-xs sm:text-sm">
                 <div class="text-slate-400 text-center py-3 italic">Aún no hay manos anotadas. ¡Que suenen las fichas en la mesa!</div>
             </div>
         </footer>
@@ -512,6 +516,19 @@
                     <div class="flex items-center justify-between mb-1"><span class="text-xs font-bold text-slate-300">Intensidad de los tantos</span><span id="cfg-score-label" class="text-xs font-extrabold text-amber-400">100%</span></div>
                     <input type="range" id="cfg-score" min="0.4" max="1.3" step="0.05" value="1" oninput="setAppearanceKey('scoreIntensity', parseFloat(this.value))" class="w-full accent-amber-500 cursor-pointer">
                 </div>
+            </div>
+
+            <div class="mb-5 space-y-3">
+                <label class="block text-sm font-bold text-slate-300">👥 Jugadores (aparecen al escribir nombres)</label>
+                <div class="flex gap-2">
+                    <input id="roster-input" type="text" placeholder="Nombre del jugador" onkeydown="if(event.key==='Enter'){event.preventDefault();addRosterPlayer();}" class="flex-1 bg-slate-800 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <button onclick="addRosterPlayer()" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-sm active:scale-95 transition">Agregar</button>
+                </div>
+                <div id="roster-view" class="flex flex-wrap gap-2"></div>
+                <label class="flex items-center justify-between bg-slate-800 px-3.5 py-3 rounded-xl border border-white/15 cursor-pointer text-xs font-bold">
+                    <span>Empezar en cero cada vez que abro la app</span>
+                    <input type="checkbox" id="cfg-reset-open" onchange="setResetOnOpen(this.checked)" class="w-5 h-5 accent-amber-500">
+                </label>
             </div>
 
             <button onclick="resetAppearance()" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold text-slate-300 border border-white/10 active:scale-95 transition">Restaurar Apariencia Original</button>
@@ -674,6 +691,33 @@
         </div>
     </div>
 
+<datalist id="roster-options"></datalist>
+
+    <!-- MODAL 8: ESTADÍSTICAS POR JUGADOR -->
+    <div id="modal-stats" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-indigo-400/40 rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-black text-white">📊 Jugadores y Estadísticas</h3>
+                <button onclick="closeModal('modal-stats')" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center font-bold">✕</button>
+            </div>
+            <div id="stats-list" class="overflow-y-auto space-y-2 text-sm"></div>
+            <p class="text-[11px] text-slate-400 mt-3">Se cuentan las partidas terminadas. Agrega o quita jugadores en Configuración.</p>
+        </div>
+    </div>
+
+    <!-- MODAL 9: CONFIRMAR REINICIO TOTAL -->
+    <div id="modal-confirm-hard" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-white/20 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+            <div class="text-4xl mb-2">🗑️</div>
+            <h3 class="text-xl font-black text-white mb-2">¿Reiniciar la app?</h3>
+            <p class="text-sm text-slate-300 mb-5">Se borrarán las partidas, las ganadas, las zapateras, el historial de manos y las estadísticas por jugador. Los nombres y la lista de jugadores se mantienen.</p>
+            <div class="flex gap-3">
+                <button onclick="closeModal('modal-confirm-hard')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm active:scale-95 transition">Cancelar</button>
+                <button onclick="hardReset()" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 font-black text-sm active:scale-95 transition">Sí, reiniciar todo</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ===================================================================== -->
     <!-- MODAL 6: INSTALAR PWA EN CELULAR (ANDROID & iOS)                      -->
     <!-- ===================================================================== -->
@@ -797,6 +841,11 @@
                 p4: 'Jugador 4'
             },
             history: [],
+            roster: [],
+            stats: {},
+            resetOnOpen: false,
+            gameOver: false,
+            preWin: null,
             appearance: {
                 fontScale: 1,
                 textColor: '#ffffff',
@@ -808,7 +857,7 @@
             }
         };
 
-        function loadState() {
+        function loadStateRaw() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return structuredCloneSafe(defaultState);
@@ -818,11 +867,30 @@
                     ...parsed,
                     players: { ...defaultState.players, ...(parsed.players || {}) },
                     appearance: { ...defaultState.appearance, ...(parsed.appearance || {}) },
-                    history: Array.isArray(parsed.history) ? parsed.history : []
+                    history: Array.isArray(parsed.history) ? parsed.history : [],
+                    roster: Array.isArray(parsed.roster) ? parsed.roster : [],
+                    stats: parsed.stats || {}
                 };
             } catch (e) {
                 return structuredCloneSafe(defaultState);
             }
+        }
+
+        function loadState() {
+            const st = loadStateRaw();
+            if (st.resetOnOpen) clearProgress(st);
+            return st;
+        }
+
+        function clearProgress(obj) {
+            obj.scoreA = 0; obj.scoreB = 0;
+            obj.winsA = 0; obj.winsB = 0;
+            obj.zapatosA = 0; obj.zapatosB = 0;
+            obj.history = [];
+            obj.stats = {};
+            obj.gameOver = false;
+            obj.preWin = null;
+            obj.starterIndex = 0;
         }
 
         function structuredCloneSafe(obj) {
@@ -1142,6 +1210,7 @@
         }
 
         function undoLastMove() {
+            if (state.gameOver && state.preWin) restorePreWin();
             if (state.history.length === 0) return;
             const last = state.history.shift();
             if (last.team === 'A') {
@@ -1157,18 +1226,20 @@
         }
 
         function checkWinner() {
+            if (state.gameOver) return;
             if (state.scoreA >= state.targetScore || state.scoreB >= state.targetScore) {
                 const winnerTeam = state.scoreA >= state.targetScore ? 'A' : 'B';
                 const isZapato = (winnerTeam === 'A' && state.scoreB === 0) || (winnerTeam === 'B' && state.scoreA === 0);
                 const lastMove = state.history[0] || null;
 
-                if (winnerTeam === 'A') {
-                    state.winsA += 1;
-                    if (isZapato) state.zapatosA += 1;
-                } else {
-                    state.winsB += 1;
-                    if (isZapato) state.zapatosB += 1;
-                }
+                state.preWin = { winsA: state.winsA, winsB: state.winsB, zapatosA: state.zapatosA, zapatosB: state.zapatosB, stats: JSON.parse(JSON.stringify(state.stats)) };
+                state.gameOver = true;
+
+                if (winnerTeam === 'A') { state.winsA += 1; if (isZapato) state.zapatosA += 1; }
+                else { state.winsB += 1; if (isZapato) state.zapatosB += 1; }
+
+                getTeamPlayers('A').forEach(n => recordPlayer(n, winnerTeam === 'A', isZapato && winnerTeam === 'A', state.scoreA));
+                getTeamPlayers('B').forEach(n => recordPlayer(n, winnerTeam === 'B', isZapato && winnerTeam === 'B', state.scoreB));
                 saveState();
                 renderAll();
 
@@ -1193,7 +1264,31 @@
             }
         }
 
-        function startRematch() {
+        function getTeamPlayers(team) {
+            if (state.mode === 4) {
+                return team === 'A' ? [state.players.p1, state.players.p2] : [state.players.p3, state.players.p4];
+            }
+            return team === 'A' ? [state.players.p1] : [state.players.p3];
+        }
+
+        function recordPlayer(name, won, zap, pts) {
+            const st = state.stats[name] || (state.stats[name] = { played: 0, wins: 0, zapateras: 0, points: 0 });
+            st.played += 1;
+            if (won) st.wins += 1;
+            if (zap) st.zapateras += 1;
+            st.points += pts;
+        }
+
+        function restorePreWin() {
+            const p = state.preWin;
+            state.winsA = p.winsA; state.winsB = p.winsB;
+            state.zapatosA = p.zapatosA; state.zapatosB = p.zapatosB;
+            state.stats = p.stats;
+            state.gameOver = false;
+            state.preWin = null;
+        }
+
+function startRematch() {
             stopConfetti();
             const maxPlayers = state.mode === 4 ? 4 : 2;
             state.starterIndex = (state.starterIndex + 1) % maxPlayers;
@@ -1209,6 +1304,7 @@
         }
 
         function startNewGame(confirmed = false) {
+            if (confirmed) { state.gameOver = false; state.preWin = null; }
             if (!confirmed) return;
             stopConfetti();
             state.scoreA = 0;
@@ -1359,6 +1455,9 @@
         }
 
         function renderAll() {
+            renderRoster();
+            const cfgReset = document.getElementById('cfg-reset-open');
+            if (cfgReset) cfgReset.checked = !!state.resetOnOpen;
             const btn4 = document.getElementById('mode-4');
             const btn2 = document.getElementById('mode-2');
             const p2Input = document.getElementById('input-p2');
@@ -1449,6 +1548,80 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        function addRosterPlayer() {
+            const input = document.getElementById('roster-input');
+            const name = input.value.trim();
+            if (!name) return;
+            if (!state.roster.some(n => n.toLowerCase() === name.toLowerCase())) state.roster.push(name);
+            input.value = '';
+            saveState();
+            renderRoster();
+        }
+
+        function removeRosterPlayer(index) {
+            state.roster.splice(index, 1);
+            saveState();
+            renderRoster();
+        }
+
+        function setResetOnOpen(value) {
+            state.resetOnOpen = !!value;
+            saveState();
+        }
+
+        function renderRoster() {
+            const view = document.getElementById('roster-view');
+            const opts = document.getElementById('roster-options');
+            if (opts) opts.innerHTML = state.roster.map(n => `<option value="${escapeHTML(n)}"></option>`).join('');
+            if (view) {
+                view.innerHTML = state.roster.length
+                    ? state.roster.map((n, i) => `<span class="inline-flex items-center gap-1.5 bg-slate-800 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold">${escapeHTML(n)}<button onclick="removeRosterPlayer(${i})" class="text-rose-300 font-black px-1">✕</button></span>`).join('')
+                    : '<span class="text-xs text-slate-400 italic">Aún no hay jugadores guardados.</span>';
+            }
+        }
+
+        function openStats() {
+            renderStats();
+            openModal('modal-stats');
+        }
+
+        function renderStats() {
+            const el = document.getElementById('stats-list');
+            if (!el) return;
+            const names = [...new Set([...state.roster, ...Object.keys(state.stats)])];
+            if (!names.length) {
+                el.innerHTML = '<div class="text-slate-400 italic text-center py-4">Aún no hay jugadores. Agrégalos en Configuración.</div>';
+                return;
+            }
+            const rows = names
+                .map(n => ({ n, st: state.stats[n] || { played: 0, wins: 0, zapateras: 0, points: 0 } }))
+                .sort((a, b) => (b.st.wins - a.st.wins) || (b.st.played - a.st.played));
+            el.innerHTML = rows.map(({ n, st }) => `
+                <div class="bg-black/30 border border-white/10 rounded-xl p-3">
+                    <div class="font-black text-amber-300 mb-1">${escapeHTML(n)}</div>
+                    <div class="grid grid-cols-4 gap-2 text-center text-xs">
+                        <div><div class="text-slate-400">Partidas</div><div class="font-black text-white">${st.played}</div></div>
+                        <div><div class="text-slate-400">Ganadas</div><div class="font-black text-emerald-300">${st.wins}</div></div>
+                        <div><div class="text-slate-400">Zapateras</div><div class="font-black text-amber-300">${st.zapateras}</div></div>
+                        <div><div class="text-slate-400">Puntos</div><div class="font-black text-sky-300">${st.points}</div></div>
+                    </div>
+                </div>`).join('');
+        }
+
+        function requestHardReset() {
+            openModal('modal-confirm-hard');
+        }
+
+        function hardReset() {
+            clearProgress(state);
+            saveState();
+            stopConfetti();
+            closeModal('modal-confirm-hard');
+            closeModal('modal-stats');
+            renderAll();
+            showToast('🗑️ App reiniciada: todo en cero');
         }
 
         function escapeHTML(str) {
@@ -1775,7 +1948,7 @@
         }
 
         document.addEventListener('click', (e) => {
-            ['modal-scorepad', 'modal-estilo', 'modal-cultura', 'modal-winner', 'modal-confirm-reset', 'modal-install-guide', 'modal-share-qr'].forEach(id => {
+            ['modal-scorepad', 'modal-estilo', 'modal-cultura', 'modal-winner', 'modal-confirm-reset', 'modal-install-guide', 'modal-share-qr', 'modal-stats', 'modal-confirm-hard'].forEach(id => {
                 const modal = document.getElementById(id);
                 if (modal && e.target === modal) {
                     closeModal(id);
