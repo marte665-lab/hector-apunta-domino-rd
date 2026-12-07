@@ -185,6 +185,24 @@
   #mesa-online .mo-card { background: rgba(255,255,255,.06); padding: 12px; border-radius: 10px; margin-bottom: 10px; }
   #mesa-online .mo-card h4 { margin: 0 0 6px 0; color: #ffcc00; }
   #mesa-online .mo-campo { width: 100%; padding: 8px; margin: 6px 0 12px; border-radius: 6px; border: none; color: #000; font-size: 1rem; }
+  #mesa-online .mo-jugadores { display: none; gap: 6px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+  #mesa-online .mo-jug { background: rgba(0,0,0,.45); border: 2px solid transparent; border-radius: 10px; padding: 5px 6px; text-align: center; flex: 1 1 78px; max-width: 150px; font-size: .8rem; line-height: 1.25; overflow-wrap: anywhere; }
+  #mesa-online .mo-jug small { display: block; opacity: .8; }
+  #mesa-online .mo-jug.yo { border-color: rgba(255,255,255,.35); }
+  #mesa-online .mo-jug.turno { border-color: #ffcc00; box-shadow: 0 0 10px rgba(255,204,0,.6); }
+  #mesa-online .mo-ficha.jugable { border-color: #ffcc00; }
+  #mesa-online .mo-ficha.no-jugable { opacity: .4; cursor: default; }
+  #mesa-online .mo-ficha.no-jugable:hover { transform: none; border-color: #ccc; }
+  #mesa-online .mo-btn.necesita { background: #ffcc00; color: #000; border: none; animation: mo-pulso 1.1s ease-in-out infinite; }
+  @keyframes mo-pulso { 50% { transform: scale(1.06); } }
+  #mesa-online .mo-codigo { font-size: 2rem; font-weight: 900; letter-spacing: .15em; color: #ffcc00; margin: 6px 0 12px; }
+  #mesa-online .mo-res-manos { display: grid; gap: 6px; margin: 10px 0; font-size: .9rem; }
+  #mesa-online .mo-res-manos div { background: rgba(255,255,255,.06); border-radius: 8px; padding: 6px 10px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  #mesa-online .mo-espera { margin: auto; text-align: center; }
+  @media (max-width: 440px) {      /* las 7 fichas caben en una sola fila en el celular */
+    #mesa-online .mo-mano { gap: 5px; padding: 8px 6px; min-height: 96px; }
+    #mesa-online .mo-ficha.en-mano { width: 42px; height: 80px; }
+  }
 </style>
 </head>
 <body class="theme-colmado text-white selection:bg-amber-500 selection:text-slate-900">
@@ -881,33 +899,35 @@
               <button class="mo-btn" onclick="moModal('mo-config', true)">⚙ Configuración</button>
             </div>
           </div>
-          <div class="mo-aviso">🚧 El juego online con tus amigos está en construcción. Mientras tanto puedes practicar solo: toca “Repartir fichas”.</div>
+          <div id="mo-aviso" class="mo-aviso">Practicando solo. Para jugar con tus amigos toca “🌐 Sala Online”.</div>
 
           <div class="mo-barra" style="margin-top:8px; justify-content:space-around; text-align:center;">
             <div>
-              <small>Pareja 1 (Tú)</small><br>
+              <small id="mo-eq1">Pareja 1 (Tú)</small><br>
               <strong id="mo-pts-p1" style="font-size:1.4rem;">0</strong> / <span class="mo-meta">200</span>
-              <span title="Zapateras">👞 0</span>
+              <span title="Zapateras">👞 <span id="mo-zap1">0</span></span>
             </div>
             <div id="mo-estado" style="background:#ffcc00; color:#000; padding:4px 12px; border-radius:20px; font-weight:bold; font-size:.85rem;">Esperando jugadores...</div>
             <div>
-              <small>Pareja 2 (Rivales)</small><br>
+              <small id="mo-eq2">Pareja 2 (Rivales)</small><br>
               <strong id="mo-pts-p2" style="font-size:1.4rem;">0</strong> / <span class="mo-meta">200</span>
-              <span title="Zapateras">👞 0</span>
+              <span title="Zapateras">👞 <span id="mo-zap2">0</span></span>
             </div>
           </div>
+          <div id="mo-jugadores" class="mo-jugadores"></div>
         </div>
 
         <div id="mo-tablero" class="mo-tablero">
-          <p style="opacity:.6; margin:auto; text-align:center;">Toca “Repartir fichas” para practicar con tus 7 fichas, o crea una sala online cuando esté lista.</p>
+          <p style="opacity:.6; margin:auto; text-align:center;">Toca “Repartir fichas” para practicar con tus 7 fichas, o toca “🌐 Sala Online” para jugar con amigos.</p>
         </div>
 
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
             <span style="font-size:.85rem;">Tus Fichas:</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="mo-btn" onclick="moRepartir()">🎴 Repartir fichas</button>
-              <button class="mo-btn" onclick="moPasar()">✋ Pasar</button>
+              <button class="mo-btn mo-primario" id="mo-btn-siguiente" onclick="moSiguiente()" style="display:none;">▶ Siguiente mano</button>
+              <button class="mo-btn" id="mo-btn-repartir" onclick="moRepartir()">🎴 Repartir fichas</button>
+              <button class="mo-btn" id="mo-btn-pasar" onclick="moPasar()">✋ Pasar</button>
               <button class="mo-btn" onclick="moTabla()">💥 ¡Dar Tabla!</button>
             </div>
           </div>
@@ -920,20 +940,35 @@
       <div id="mo-lobby" class="mo-modal">
         <div class="mo-contenido">
           <div class="mo-cab"><h3>🌐 Jugar Online / Cara a Cara</h3><button class="mo-btn" onclick="moModal('mo-lobby', false)" aria-label="Cerrar">✕</button></div>
-          <div class="mo-aviso" style="margin:0 0 12px;">🚧 Todavía falta conectar la base de datos para jugar online. Tu apodo y el tipo de dominó ya quedan listos.</div>
-          <label for="mo-nombre">Tu Nombre o Apodo:</label>
-          <input type="text" id="mo-nombre" class="mo-campo" maxlength="20" placeholder="Ej: Héctor">
-          <label for="mo-modo">Tipo de Dominó:</label>
-          <select id="mo-modo" class="mo-campo" style="margin-bottom:14px;">
-            <option value="parejas">👥 Parejas (4 Jugadores - Clásico RD)</option>
-            <option value="cara_a_cara">👤 Mano a Mano / Cara a Cara (2 Jugadores)</option>
-          </select>
-          <button class="mo-btn mo-primario" style="width:100%; padding:10px; margin-bottom:14px;" onclick="moCrear()">➕ Crear Mesa Nueva</button>
-          <hr style="border-color:#333; margin:14px 0;">
-          <label for="mo-codigo">¿Tienes un código de sala?</label>
-          <div style="display:flex; gap:8px; margin-top:6px;">
-            <input type="text" id="mo-codigo" class="mo-campo" style="flex:1; margin:0; text-transform:uppercase;" maxlength="10" placeholder="Ej: RD-4821">
-            <button class="mo-btn" onclick="moUnirse()">Entrar</button>
+
+          <div id="mo-lobby-sala" style="display:none;">
+            <div class="mo-card" style="text-align:center;">
+              <h4>Estás en la mesa</h4>
+              <div id="mo-lobby-codigo" class="mo-codigo"></div>
+              <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                <button class="mo-btn mo-primario" onclick="moWhatsApp()">📲 Invitar por WhatsApp</button>
+                <button class="mo-btn" onclick="moCopiar()">🔗 Copiar enlace</button>
+              </div>
+            </div>
+            <button class="mo-btn" style="width:100%; padding:10px;" onclick="moSalir()">🚪 Salir de la mesa</button>
+          </div>
+
+          <div id="mo-lobby-form">
+            <div id="mo-lobby-reglas" class="mo-aviso" style="margin:0 0 12px;"></div>
+            <label for="mo-nombre">Tu Nombre o Apodo:</label>
+            <input type="text" id="mo-nombre" class="mo-campo" maxlength="20" placeholder="Ej: Héctor" autocomplete="off">
+            <label for="mo-modo">Tipo de Dominó:</label>
+            <select id="mo-modo" class="mo-campo" style="margin-bottom:14px;">
+              <option value="parejas">👥 Parejas (4 Jugadores - Clásico RD)</option>
+              <option value="cara_a_cara">👤 Mano a Mano / Cara a Cara (2 Jugadores)</option>
+            </select>
+            <button class="mo-btn mo-primario" id="mo-btn-crear" style="width:100%; padding:10px; margin-bottom:14px;" onclick="moCrear()">➕ Crear Mesa Nueva</button>
+            <hr style="border-color:#333; margin:14px 0;">
+            <label for="mo-codigo">¿Tienes un código de sala?</label>
+            <div style="display:flex; gap:8px; margin-top:6px;">
+              <input type="text" id="mo-codigo" class="mo-campo" style="flex:1; margin:0; text-transform:uppercase;" maxlength="10" placeholder="Ej: RD-4K7P" autocomplete="off">
+              <button class="mo-btn" id="mo-btn-entrar" onclick="moUnirse()">Entrar</button>
+            </div>
           </div>
         </div>
       </div>
@@ -962,7 +997,19 @@
             </label>
             <label style="display:block; margin:6px 0;"><input type="checkbox" id="mo-pase" checked onchange="moConfig()"> Activar Pase Corrido (+30 pts)</label>
             <label style="display:block; margin:6px 0;"><input type="checkbox" id="mo-capicua" checked onchange="moConfig()"> Activar Capicúa (+30 pts)</label>
+            <small style="opacity:.75; display:block; margin-top:6px;">Estas reglas se usan en las mesas que tú crees. Quien entra a una mesa juega con las reglas de quien la creó.</small>
           </div>
+        </div>
+      </div>
+
+      <!-- MODAL: RESUMEN DE MANO / PARTIDA (juego online) -->
+      <div id="mo-resumen" class="mo-modal">
+        <div class="mo-contenido">
+          <div class="mo-cab"><h3 id="mo-res-titulo">Mano terminada</h3><button class="mo-btn" onclick="moModal('mo-resumen', false)" aria-label="Cerrar">✕</button></div>
+          <p id="mo-res-texto" style="margin:0 0 6px; font-weight:bold;"></p>
+          <p id="mo-res-pts" style="margin:0 0 6px; opacity:.9;"></p>
+          <div id="mo-res-manos" class="mo-res-manos"></div>
+          <button id="mo-res-btn" class="mo-btn mo-primario" style="width:100%; padding:10px;" onclick="moSiguiente()">▶ Siguiente mano</button>
         </div>
       </div>
     </div>
@@ -2113,13 +2160,14 @@ function startRematch() {
         });
     </script>
 <script id="mesa-online-js">
-/* ===== Mesa RD Online · versión inicial =====
-   Ya funciona sin conexión: fondos de mesa, configuración y práctica solo (repartir 7 fichas y jugarlas).
-   El juego online con amigos se conecta en el siguiente paso (necesita su propia base de datos en Supabase). */
+/* ===== Mesa RD Online =====
+   · Práctica solo (sin conexión): repartir 7 fichas y jugarlas.
+   · Juego online con amigos: el servidor (Supabase propio del dominó) reparte, valida turnos y reglas y cuenta los puntos.
+     Cada celular solo recibe SUS fichas. No hay cuentas: cada celular usa un código secreto al azar guardado en él. */
 (function () {
   'use strict';
-  const MESA_SUPABASE_URL = '';   // ← se llenará cuando se conecte la base de datos del dominó
-  const MESA_SUPABASE_KEY = '';
+  const MESA_SUPABASE_URL = 'https://hjwbgizabxkpyvlmjnmc.supabase.co';   // proyecto propio del dominó (aparte del gimnasio)
+  const MESA_SUPABASE_KEY = 'sb_publishable_01laPCbCEQohmxgoZ9ue8g_Hfy1LdR2';   // clave pública (publishable): no abre nada por sí sola
   const $ = id => document.getElementById(id);
   const LS = { tema: 'tema_domino_rd', meta: 'mesa_meta_domino_rd', pase: 'mesa_pase_domino_rd', cap: 'mesa_capicua_domino_rd' };
   const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -2128,22 +2176,24 @@ function startRematch() {
 
   /* ---------- abrir / cerrar la vista (con #mesa, así el botón Atrás del celular vuelve a la Pizarra) ---------- */
   let abierta = false, empujado = false;
+  const HASH_MESA = /^#mesa(\/[A-Za-z0-9-]*)?$/;      // #mesa  o  #mesa/RD-XXXX (enlace de invitación)
   function sync() {
-    const quiere = location.hash === '#mesa';
-    if (quiere === abierta) return;
+    const quiere = HASH_MESA.test(location.hash);
+    if (quiere === abierta) { if (quiere) enlaceInvitacion(); return; }    // ya estaba abierta y cambió a #mesa/CÓDIGO
     abierta = quiere;
     $('mesa-online').classList.toggle('abierta', quiere);
     document.body.style.overflow = quiere ? 'hidden' : '';
     if (quiere) $('mesa-online').scrollTop = 0; else cerrarModales();
+    vistaCambio(quiere);
   }
-  function cerrarModales() { ['mo-lobby', 'mo-config'].forEach(id => $(id).classList.remove('abierto')); }
-  window.mesaAbrir = () => { if (location.hash !== '#mesa') { empujado = true; location.hash = 'mesa'; } sync(); };
+  function cerrarModales() { ['mo-lobby', 'mo-config', 'mo-resumen'].forEach(id => $(id).classList.remove('abierto')); }
+  window.mesaAbrir = () => { if (!HASH_MESA.test(location.hash)) { empujado = true; location.hash = 'mesa'; } sync(); };
   window.mesaCerrar = () => {
-    if (empujado && location.hash === '#mesa') { empujado = false; history.back(); }
+    if (empujado && HASH_MESA.test(location.hash)) { empujado = false; history.back(); }
     else { history.replaceState(null, '', location.pathname + location.search); sync(); }
   };
   window.addEventListener('hashchange', sync);
-  window.moModal = (id, abrir) => $(id).classList.toggle('abierto', !!abrir);
+  window.moModal = (id, abrir) => { $(id).classList.toggle('abierto', !!abrir); if (id === 'mo-lobby' && abrir) lobbyRender(); };
 
   /* ---------- fondo de mesa y configuración (se recuerdan en el celular) ---------- */
   const TEMAS = ['tema-colmado', 'tema-club', 'tema-patrio', 'tema-nocturno'];
@@ -2209,7 +2259,7 @@ function startRematch() {
     });
     const tb = $('mo-tablero'); tb.innerHTML = '';
     if (!P.tab.fichas.length) {
-      tb.innerHTML = '<p style="opacity:.6; margin:auto; text-align:center;">' + (P.activo ? 'La mesa está vacía: pon tu primera ficha.' : 'Toca “Repartir fichas” para practicar con tus 7 fichas, o crea una sala online cuando esté lista.') + '</p>';
+      tb.innerHTML = '<p style="opacity:.6; margin:auto; text-align:center;">' + (P.activo ? 'La mesa está vacía: pon tu primera ficha.' : 'Toca “Repartir fichas” para practicar con tus 7 fichas, o toca “🌐 Sala Online” para jugar con amigos.') + '</p>';
     }
     P.tab.fichas.forEach(f => tb.appendChild(elFicha(f, f.doble ? 'vertical' : 'horizontal')));
     const ult = tb.lastElementChild; if (ult && P.tab.fichas.length) ult.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -2222,12 +2272,13 @@ function startRematch() {
     if (f.b === fin) return lado === 'der' ? { a: f.b, b: f.a, doble: f.doble } : { a: f.a, b: f.b, doble: f.doble };
     return null;
   }
-  window.moRepartir = () => {
+  function repartirPractica() {
     P.mano = generar28().slice(0, 7); P.tab = { fichas: [], izq: null, der: null }; P.activo = true;
     $('mo-lados').classList.remove('visible');
     estado(P.mano.some(f => f.a === 6 && f.b === 6) ? 'Tienes el 6-6: ¡sales tú!' : 'Práctica: toca una ficha');
     dibujar();
-  };
+  }
+  window.moRepartir = () => online() ? aviso('Estás en una mesa online. Sal de la mesa para practicar solo.') : repartirPractica();
   function poner(i, lado) {
     const f = P.mano[i], o = encaja(f, lado); if (!o) return;
     const capicua = P.tab.fichas.length > 0 && !f.doble && P.mano.length === 1 && encaja(f, 'izq') && encaja(f, 'der') && P.tab.izq !== P.tab.der;
@@ -2242,7 +2293,7 @@ function startRematch() {
     } else estado('Práctica: te quedan ' + P.mano.length + ' fichas');
   }
   function jugar(i) {
-    if (!P.activo) return;
+    if (online() || !P.activo) return;
     const f = P.mano[i];
     if (!P.tab.fichas.length) {
       if (P.mano.some(x => x.a === 6 && x.b === 6) && !(f.a === 6 && f.b === 6)) return aviso('Sale el 6-6');
@@ -2259,19 +2310,307 @@ function startRematch() {
     }
     poner(i, der ? 'der' : 'izq');
   }
-  window.moPasar = () => {
+  function pasarPractica() {
     if (!P.activo) return aviso('Primero toca “Repartir fichas”');
     if (!P.tab.fichas.length) return aviso('Eres mano: tienes que poner una ficha');
     if (P.mano.some(f => encaja(f, 'der') || encaja(f, 'izq'))) return aviso('Tienes ficha para jugar: no puedes pasar');
     estado('Pasaste (no tienes ficha)'); aviso('✋ Pasas: no tienes ficha que encaje');
+  }
+
+  /* ═════════ SALA ONLINE ═════════ */
+  const LSO = { token: 'mesa_token_domino_rd', nombre: 'mesa_nombre_domino_rd', sala: 'mesa_sala_domino_rd' };
+  const nuevoToken = () => {
+    const a = new Uint8Array(24);
+    try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < 24; i++) a[i] = Math.floor(Math.random() * 256); }
+    return Array.from(a, x => x.toString(16).padStart(2, '0')).join('');
+  };
+  let TOKEN = leer(LSO.token);                                   // identidad secreta de ESTE celular (no se comparte)
+  if (!TOKEN || TOKEN.length < 40) { TOKEN = nuevoToken(); guardar(LSO.token, TOKEN); }
+
+  let SALA = null, ST = null, version = -1, timer = null, errores = 0, seq = 0, ultLen = -1, ultMiTurno = false, ultimoResumen = '', enviando = false;
+  const online = () => !!SALA;
+
+  const ERR = {
+    red: 'Sin conexión con el servidor del dominó. Revisa tu internet.', servidor: 'El servidor del dominó no respondió bien. Intenta otra vez.',
+    sin_config: 'El juego online no está configurado.', token: 'No se pudo identificar tu celular. Recarga la página.',
+    limite: 'Demasiados intentos seguidos. Espera unos minutos.', no_existe: 'Ese código no existe. Revísalo con quien creó la mesa.',
+    llena: 'La mesa ya está llena.', en_juego: 'Esa mesa ya empezó. Solo pueden volver los que ya estaban sentados.',
+    no_es_tu_turno: 'Todavía no es tu turno.', no_encaja: 'Esa ficha no encaja.', no_encaja_ese_lado: 'Esa ficha no encaja por ese lado.',
+    elige_lado: 'Elige por qué lado la pegas.', tienes_ficha: 'Tienes ficha para jugar: no puedes pasar.', tienes_que_salir: 'Eres mano: tienes que poner una ficha.',
+    no_jugando: 'Ahora no se puede jugar.', no_miembro: 'Ya no estás en esa mesa.', no_tienes_esa_ficha: 'Esa ficha no está en tu mano.', no_aplica: 'Eso no se puede hacer ahora.'
+  };
+  const msgErr = r => {
+    if (r && r.error === 'debes_salir_con_la_ficha_mayor' && r.ficha) return 'Tienes que salir con el ' + r.ficha[0] + '-' + r.ficha[1] + '.';
+    return ERR[r && r.error] || 'No se pudo completar (' + ((r && r.error) || 'error') + ').';
   };
 
-  /* ---------- sala online: se conecta en el siguiente paso ---------- */
-  const enConstruccion = () => {
-    window.moModal('mo-lobby', false);
-    aviso(MESA_SUPABASE_URL ? '🚧 Conexión online en preparación.' : '🚧 El juego online todavía no está conectado. Mientras tanto practica solo con “Repartir fichas”.');
+  async function rpc(fn, args) {
+    if (!MESA_SUPABASE_URL || !MESA_SUPABASE_KEY) return { ok: false, error: 'sin_config' };
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const t = ctl ? setTimeout(() => ctl.abort(), 12000) : null;
+    try {
+      const r = await fetch(MESA_SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+        method: 'POST', headers: { apikey: MESA_SUPABASE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify(args), signal: ctl ? ctl.signal : undefined
+      });
+      if (!r.ok) return { ok: false, error: 'servidor' };
+      const j = await r.json();
+      return (j && typeof j === 'object') ? j : { ok: false, error: 'servidor' };
+    } catch (e) { return { ok: false, error: 'red' }; }
+    finally { if (t) clearTimeout(t); }
+  }
+
+  /* ---------- sondeo del estado de la mesa ---------- */
+  function programar(ms) {
+    clearTimeout(timer); timer = null;
+    if (SALA && abierta && !document.hidden) timer = setTimeout(tic, ms);
+  }
+  async function tic() { await refrescar(false); programar(errores ? Math.min(1500 * (errores + 1), 6000) : 1500); }
+  async function refrescar(forzar) {
+    const cod = SALA; if (!cod) return;
+    const mi = ++seq;
+    const r = await rpc('dom_estado', { p_token: TOKEN, p_codigo: cod, p_version: forzar ? -1 : version });
+    if (mi !== seq || cod !== SALA) return;                      // llegó una respuesta más vieja: se ignora
+    if (!r.ok) {
+      if (r.error === 'no_miembro') { salirLocal(); aviso('Esa mesa ya no existe (se cierran solas después de un día).'); return; }
+      errores++; if (errores === 2) estado('Sin conexión… reintentando');
+      return;
+    }
+    const hubo = errores > 0; errores = 0;
+    if (r.igual) { if (hubo && ST) renderOnline(ST); return; }      // volvió la conexión: quita el aviso aunque la mesa no haya cambiado
+    version = r.version; ST = r; renderOnline(r);
+  }
+
+  /* ---------- dibujar la mesa online ---------- */
+  const miEq = st => st.modo === 'parejas' ? st.yo % 2 : st.yo;
+  const nombreDe = (st, seat) => { const j = st.jugadores.find(x => x.asiento === seat); return j ? j.nombre : 'Jugador'; };
+  function puedeJugar(st, f) {
+    if (!st.tablero.length) return !st.salida || (f[0] === st.salida[0] && f[1] === st.salida[1]) || (f[0] === st.salida[1] && f[1] === st.salida[0]);
+    return f[0] === st.izq || f[1] === st.izq || f[0] === st.der || f[1] === st.der;
+  }
+  const crear = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
+
+  function renderOnline(st) {
+    const eq = miEq(st), riv = 1 - eq, n = st.n, plural = st.modo === 'parejas';
+    $('mo-sala-badge').textContent = 'Sala ' + st.codigo;
+    document.querySelectorAll('#mesa-online .mo-meta').forEach(el => { el.textContent = st.meta; });
+    $('mo-eq1').textContent = plural ? 'Nosotros (tú y tu pareja)' : 'Tú'; $('mo-eq2').textContent = plural ? 'Ellos (rivales)' : 'Rival';
+    $('mo-pts-p1').textContent = st.puntos['p' + (eq + 1)]; $('mo-pts-p2').textContent = st.puntos['p' + (riv + 1)];
+    $('mo-zap1').textContent = st.zapateras['p' + (eq + 1)]; $('mo-zap2').textContent = st.zapateras['p' + (riv + 1)];
+    $('mo-aviso').textContent = st.evento || '';
+
+    // jugadores alrededor de la mesa (yo primero, luego en orden de turno)
+    const bar = $('mo-jugadores'); bar.style.display = 'flex'; bar.innerHTML = '';
+    for (let k = 0; k < n; k++) {
+      const seat = (st.yo + k) % n, j = st.jugadores.find(x => x.asiento === seat);
+      const d = crear('div', null, 'mo-jug' + (k === 0 ? ' yo' : '') + (st.estado === 'jugando' && st.turno === seat ? ' turno' : ''));
+      d.appendChild(crear('strong', j ? j.nombre : 'Libre'));
+      const rol = k === 0 ? 'Tú' : (plural ? (k === 2 ? 'Tu pareja' : 'Rival') : 'Rival');
+      d.appendChild(crear('small', rol + (j && st.estado !== 'esperando' ? ' · ' + j.fichas + (j.fichas === 1 ? ' ficha' : ' fichas') : '')));
+      bar.appendChild(d);
+    }
+
+    const miTurno = st.estado === 'jugando' && st.turno === st.yo;
+    estado(st.estado === 'esperando' ? 'Esperando jugadores (' + st.jugadores.length + ' de ' + n + ')'
+      : st.estado === 'jugando' ? (miTurno ? '🟢 ¡Es tu turno!' : 'Turno de ' + nombreDe(st, st.turno))
+      : st.estado === 'mano_terminada' ? 'Mano terminada' : 'Partida terminada');
+
+    // la mesa
+    const tb = $('mo-tablero'); tb.innerHTML = '';
+    if (st.estado === 'esperando') {
+      const c = crear('div', null, 'mo-espera');
+      c.appendChild(crear('p', 'Comparte este código con tus amigos:'));
+      c.appendChild(crear('div', st.codigo, 'mo-codigo'));
+      const b1 = crear('button', '📲 Invitar por WhatsApp', 'mo-btn mo-primario'); b1.onclick = () => window.moWhatsApp();
+      const b2 = crear('button', '🔗 Copiar enlace', 'mo-btn'); b2.onclick = () => window.moCopiar();
+      const f = crear('div'); f.style.cssText = 'display:flex; gap:8px; justify-content:center; flex-wrap:wrap;'; f.appendChild(b1); f.appendChild(b2);
+      c.appendChild(f); tb.appendChild(c);
+    } else if (!st.tablero.length) {
+      tb.appendChild(crear('p', miTurno ? 'La mesa está vacía: pon tu primera ficha' + (st.salida ? ' (el ' + st.salida[0] + '-' + st.salida[1] + ')' : '') + '.'
+        : nombreDe(st, st.turno) + ' va a salir' + (st.salida ? ' con el ' + st.salida[0] + '-' + st.salida[1] : '') + '…', 'mo-vacia'));
+      tb.lastChild.style.cssText = 'opacity:.7; margin:auto; text-align:center;';
+    } else {
+      st.tablero.forEach(f => tb.appendChild(elFicha({ a: f[0], b: f[1], doble: f[0] === f[1] }, f[0] === f[1] ? 'vertical' : 'horizontal')));
+      const ult = tb.lastElementChild; if (ult) ult.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+    if (ultLen >= 0 && st.tablero.length > ultLen) golpe();
+    ultLen = st.tablero.length;
+    if (miTurno && !ultMiTurno) { try { if (navigator.vibrate) navigator.vibrate(150); } catch (e) {} }
+    ultMiTurno = miTurno;
+
+    // mi mano
+    const mano = $('mo-mano'); mano.innerHTML = ''; $('mo-lados').classList.remove('visible');
+    const fichas = st.mi_mano.slice().sort((x, y) => (x[0] + x[1]) - (y[0] + y[1]) || x[0] - y[0]);
+    fichas.forEach(f => {
+      const d = elFicha({ a: f[0], b: f[1], doble: f[0] === f[1] }, 'en-mano'); d.setAttribute('role', 'button'); d.setAttribute('aria-label', 'Ficha ' + f[0] + ' ' + f[1]);
+      if (miTurno) d.classList.add(puedeJugar(st, f) ? 'jugable' : 'no-jugable');
+      d.tabIndex = 0; d.onclick = () => jugarOnline(f);
+      d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jugarOnline(f); } };
+      mano.appendChild(d);
+    });
+    if (st.estado === 'esperando') mano.appendChild(crear('span', 'Tus fichas se reparten cuando se sienten todos.', 'mo-vacia')), mano.lastChild.style.opacity = '.7';
+
+    // botones
+    $('mo-btn-repartir').style.display = 'none';
+    const sig = $('mo-btn-siguiente'); sig.style.display = (st.estado === 'mano_terminada' || st.estado === 'terminada') ? '' : 'none';
+    sig.textContent = st.estado === 'terminada' ? '🔁 Nueva partida' : '▶ Siguiente mano';
+    $('mo-btn-pasar').classList.toggle('necesita', miTurno && st.tablero.length > 0 && !st.mi_mano.some(f => puedeJugar(st, f)));
+
+    // resumen al terminar la mano o la partida (una sola vez por mano)
+    if (st.estado === 'mano_terminada' || st.estado === 'terminada') {
+      const key = st.codigo + ':' + st.mano_num + ':' + st.estado;
+      if (key !== ultimoResumen) { ultimoResumen = key; mostrarResumen(st); }
+    } else { ultimoResumen = ''; window.moModal('mo-resumen', false); }
+  }
+
+  function mostrarResumen(st) {
+    const r = st.resumen; if (!r) return;
+    const eq = miEq(st), riv = 1 - eq, plural = st.modo === 'parejas', fin = st.estado === 'terminada';
+    let titulo = 'Mano terminada';
+    if (fin && r.partida) {
+      const gane = r.partida.ganador === 'p' + (eq + 1);
+      titulo = gane ? (plural ? '🏆 ¡GANAMOS LA PARTIDA!' : '🏆 ¡GANASTE LA PARTIDA!') : (plural ? 'Perdimos la partida' : 'Perdiste la partida');
+      if (r.partida.zapatera) titulo += gane ? ' 👞 ¡ZAPATERA!' : ' 👞 (zapatera)';
+    }
+    $('mo-res-titulo').textContent = titulo;
+    $('mo-res-texto').textContent = r.texto || '';
+    $('mo-res-pts').textContent = (plural ? 'Nosotros ' : 'Tú ') + st.puntos['p' + (eq + 1)] + ' · ' + (plural ? 'Ellos ' : 'Rival ') + st.puntos['p' + (riv + 1)] + '  (meta ' + st.meta + ')';
+    const box = $('mo-res-manos'); box.innerHTML = '';
+    for (let k = 0; k < st.n; k++) {
+      const seat = (st.yo + k) % st.n, m = (r.manos && r.manos[String(seat)]) || [];
+      const row = crear('div'); row.appendChild(crear('strong', nombreDe(st, seat) + (seat === st.yo ? ' (tú)' : '')));
+      row.appendChild(crear('span', m.length ? m.map(f => f[0] + '|' + f[1]).join('  ') : '— pegó o no le quedaron fichas'));
+      box.appendChild(row);
+    }
+    $('mo-res-btn').textContent = fin ? '🔁 Nueva partida' : '▶ Siguiente mano';
+    window.moModal('mo-resumen', true);
+  }
+
+  /* ---------- jugar, pasar, siguiente ---------- */
+  async function llamar(fn, args) {
+    if (enviando) return null;
+    enviando = true;
+    try { const r = await rpc(fn, args); if (!r.ok) aviso(msgErr(r)); return r; }
+    finally { enviando = false; refrescar(true); programar(1500); }
+  }
+  function jugarOnline(f) {
+    const st = ST; if (!st || st.estado !== 'jugando') return;
+    if (st.turno !== st.yo) return aviso('Todavía no es tu turno.');
+    if (!puedeJugar(st, f)) return aviso(st.tablero.length ? 'Esa ficha no encaja.' : 'Tienes que salir con el ' + st.salida[0] + '-' + st.salida[1] + '.');
+    if (!st.tablero.length) return enviarJugada(f, null);
+    const der = f[0] === st.der || f[1] === st.der, izq = f[0] === st.izq || f[1] === st.izq;
+    if (der && izq && st.izq !== st.der) {                       // cabe por los dos lados: que elija
+      const c = $('mo-lados'); c.innerHTML = '';
+      [['izq', '⬅ Izquierda (' + st.izq + ')'], ['der', 'Derecha (' + st.der + ') ➡']].forEach(([l, t]) => {
+        const b = crear('button', t, 'mo-btn mo-primario'); b.onclick = () => { c.classList.remove('visible'); enviarJugada(f, l); }; c.appendChild(b);
+      });
+      c.classList.add('visible'); estado('¿Por qué lado la pegas?'); return;
+    }
+    enviarJugada(f, der ? 'der' : 'izq');
+  }
+  function enviarJugada(f, lado) { return llamar('dom_jugar', { p_token: TOKEN, p_codigo: SALA, p_a: f[0], p_b: f[1], p_lado: lado }); }
+  window.moPasar = () => {
+    if (!online()) return pasarPractica();
+    const st = ST; if (!st || st.estado !== 'jugando') return;
+    if (st.turno !== st.yo) return aviso('Todavía no es tu turno.');
+    if (!st.tablero.length) return aviso('Eres mano: tienes que poner una ficha.');
+    if (st.mi_mano.some(f => puedeJugar(st, f))) return aviso('Tienes ficha para jugar: no puedes pasar.');
+    llamar('dom_pasar', { p_token: TOKEN, p_codigo: SALA });
   };
-  window.moCrear = enConstruccion; window.moUnirse = enConstruccion;
+  window.moSiguiente = async () => {
+    const st = ST; if (!st || !SALA) return;
+    window.moModal('mo-resumen', false);
+    await llamar(st.estado === 'terminada' ? 'dom_nueva_partida' : 'dom_siguiente', { p_token: TOKEN, p_codigo: SALA });
+  };
+
+  /* ---------- crear, entrar, salir, invitar ---------- */
+  function nombreValido() {
+    const v = $('mo-nombre').value.replace(/\s+/g, ' ').trim().slice(0, 20);
+    if (v.length < 2) { aviso('Escribe tu nombre o apodo (mínimo 2 letras).'); $('mo-nombre').focus(); return null; }
+    guardar(LSO.nombre, v); return v;
+  }
+  function lobbyRender() {
+    const nom = leer(LSO.nombre); if (nom && !$('mo-nombre').value) $('mo-nombre').value = nom;
+    $('mo-lobby-reglas').textContent = 'Las mesas que tú crees: meta ' + $('mo-meta').value + ' · Pase corrido ' + ($('mo-pase').checked ? 'sí' : 'no') + ' · Capicúa ' + ($('mo-capicua').checked ? 'sí' : 'no') + '. Se cambian en ⚙ Configuración.';
+    $('mo-lobby-sala').style.display = SALA ? 'block' : 'none'; $('mo-lobby-form').style.display = SALA ? 'none' : 'block';
+    $('mo-lobby-codigo').textContent = SALA || '';
+  }
+  function entrar(cod) {
+    SALA = cod; guardar(LSO.sala, cod); version = -1; ST = null; errores = 0; ultLen = -1; ultMiTurno = false; ultimoResumen = '';
+    window.moModal('mo-lobby', false);
+    if (HASH_MESA.test(location.hash) && location.hash !== '#mesa') history.replaceState(null, '', location.pathname + location.search + '#mesa');
+    estado('Conectando…'); refrescar(true); programar(1500);
+  }
+  function resetVista() {
+    clearTimeout(timer); timer = null; ST = null; version = -1; ultLen = -1; ultimoResumen = '';
+    $('mo-sala-badge').textContent = 'Sin sala'; $('mo-jugadores').style.display = 'none'; $('mo-jugadores').innerHTML = '';
+    $('mo-pts-p1').textContent = '0'; $('mo-pts-p2').textContent = '0'; $('mo-zap1').textContent = '0'; $('mo-zap2').textContent = '0';
+    $('mo-eq1').textContent = 'Pareja 1 (Tú)'; $('mo-eq2').textContent = 'Pareja 2 (Rivales)';
+    $('mo-aviso').textContent = 'Practicando solo. Para jugar con tus amigos toca “🌐 Sala Online”.';
+    $('mo-btn-repartir').style.display = ''; $('mo-btn-siguiente').style.display = 'none'; $('mo-btn-pasar').classList.remove('necesita');
+    $('mo-lados').classList.remove('visible'); window.moModal('mo-resumen', false);
+    window.moConfig(); dibujar(); estado(P.activo ? 'Práctica: toca una ficha' : 'Esperando jugadores...');
+  }
+  function salirLocal() { SALA = null; guardar(LSO.sala, ''); resetVista(); }
+
+  window.moCrear = async () => {
+    const nombre = nombreValido(); if (!nombre) return;
+    const b = $('mo-btn-crear'); b.disabled = true;
+    try {
+      const r = await rpc('dom_crear', { p_token: TOKEN, p_nombre: nombre, p_modo: $('mo-modo').value, p_meta: +$('mo-meta').value, p_pase: $('mo-pase').checked, p_capicua: $('mo-capicua').checked });
+      if (!r.ok) return aviso(msgErr(r));
+      entrar(r.codigo);
+    } finally { b.disabled = false; }
+  };
+  window.moUnirse = async () => {
+    const nombre = nombreValido(); if (!nombre) return;
+    const cod = $('mo-codigo').value.trim().toUpperCase().replace(/\s+/g, '');
+    if (cod.length < 4) return aviso('Escribe el código de la mesa (ejemplo: RD-4K7P).');
+    const b = $('mo-btn-entrar'); b.disabled = true;
+    try {
+      const r = await rpc('dom_unirse', { p_token: TOKEN, p_nombre: nombre, p_codigo: cod });
+      if (!r.ok) return aviso(msgErr(r));
+      entrar(r.codigo);
+    } finally { b.disabled = false; }
+  };
+  window.moSalir = async () => {
+    const cod = SALA; if (!cod) return;
+    if (ST && ST.estado !== 'esperando' && !confirm('La partida ya empezó. Puedes volver a entrar con el mismo código desde este celular. ¿Salir de la mesa?')) return;
+    await rpc('dom_salir', { p_token: TOKEN, p_codigo: cod });
+    salirLocal(); window.moModal('mo-lobby', false); aviso('Saliste de la mesa.');
+  };
+  const enlace = () => location.origin + location.pathname + '#mesa/' + SALA;
+  window.moCopiar = async () => {
+    if (!SALA) return;
+    try { await navigator.clipboard.writeText(enlace()); aviso('Enlace copiado.'); } catch (e) { try { prompt('Copia este enlace:', enlace()); } catch (e2) {} }
+  };
+  window.moWhatsApp = () => {
+    if (!SALA) return;
+    const t = '🇩🇴 ¡Ven a jugar dominó conmigo! Mesa RD Online\nCódigo: ' + SALA + '\n' + enlace();
+    window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
+  };
+
+  /* ---------- al abrir/cerrar la vista ---------- */
+  function enlaceInvitacion() {                                  // vienen de un enlace de invitación #mesa/RD-XXXX
+    const m = /^#mesa\/([A-Za-z0-9-]{4,12})$/.exec(location.hash);
+    if (!m) return false;
+    $('mo-codigo').value = m[1].toUpperCase();
+    if (SALA && SALA !== m[1].toUpperCase()) aviso('Ya estás en la mesa ' + SALA + '. Sal de ella para entrar a otra.');
+    window.moModal('mo-lobby', true);
+    if (!SALA) aviso('Escribe tu nombre y toca “Entrar”.');
+    return true;
+  }
+  function vistaCambio(abre) {
+    if (!abre) { clearTimeout(timer); timer = null; return; }
+    const m = enlaceInvitacion();
+    if (!SALA && !m) { const g = leer(LSO.sala); if (g) { SALA = g; version = -1; ultLen = -1; estado('Conectando…'); } }   // volver a la mesa que tenía abierta
+    if (SALA) { refrescar(true); programar(1500); }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { clearTimeout(timer); timer = null; }
+    else if (SALA && abierta) { refrescar(true); programar(1500); }
+  });
+  window.addEventListener('online', () => { if (SALA && abierta) { errores = 0; refrescar(true); programar(1500); } });
 
   sync();   // por si abren directamente el enlace con #mesa
 })();
