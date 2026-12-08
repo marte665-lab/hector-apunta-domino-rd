@@ -20,6 +20,7 @@ create table if not exists public.salas (
   mano_num int not null default 0,
   pases int not null default 0,
   ultimo int,                                      -- asiento que puso la última ficha
+  centro int not null default 0,                   -- posición (en tablero) de la primera ficha puesta: sirve para dibujar la mesa igual en todos los celulares
   salida jsonb,                                    -- ficha con la que se debe salir (primera mano de la partida)
   puntos jsonb not null default '{"p1":0,"p2":0}'::jsonb,
   zapateras jsonb not null default '{"p1":0,"p2":0}'::jsonb,
@@ -48,6 +49,8 @@ create table if not exists public.manos (
 create table if not exists public.intentos (clave text not null, momento timestamptz not null default now());
 create index if not exists intentos_clave_momento on public.intentos (clave, momento);
 create index if not exists salas_actualizada on public.salas (actualizada);
+
+alter table public.salas add column if not exists centro int not null default 0;
 
 alter table public.salas enable row level security;
 alter table public.jugadores enable row level security;
@@ -99,7 +102,7 @@ begin
   else
     v_sale := coalesce((s.resumen ->> 'siguiente_sale')::int, 0); v_salida := null;
   end if;
-  update public.salas set estado = 'jugando', tablero = '[]'::jsonb, izq = null, der = null, turno = v_sale, pases = 0,
+  update public.salas set estado = 'jugando', tablero = '[]'::jsonb, izq = null, der = null, centro = 0, turno = v_sale, pases = 0,
          ultimo = null, mano_num = mano_num + 1, salida = v_salida, resumen = null,
          evento = format('Mano %s: sale %s', mano_num + 1, public._dom_nombre(p_codigo, v_sale)),
          version = version + 1, actualizada = now()
@@ -216,7 +219,7 @@ begin
   if p_version is not null and p_version = s.version then return jsonb_build_object('ok', true, 'igual', true, 'version', s.version); end if;
   return jsonb_build_object(
     'ok', true, 'igual', false, 'version', s.version, 'codigo', s.codigo, 'modo', s.modo, 'meta', s.meta, 'pase', s.pase, 'capicua', s.capicua,
-    'estado', s.estado, 'tablero', s.tablero, 'izq', s.izq, 'der', s.der, 'turno', s.turno, 'mano_num', s.mano_num, 'pases', s.pases,
+    'estado', s.estado, 'tablero', s.tablero, 'centro', s.centro, 'izq', s.izq, 'der', s.der, 'turno', s.turno, 'mano_num', s.mano_num, 'pases', s.pases,
     'puntos', s.puntos, 'zapateras', s.zapateras, 'ganadas', s.ganadas, 'evento', s.evento, 'salida', s.salida,
     'yo', v_seat, 'n', public._dom_n(s.modo),
     'jugadores', (select coalesce(jsonb_agg(jsonb_build_object('asiento', j.asiento, 'nombre', j.nombre,
@@ -232,7 +235,7 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare
   v_cod text := upper(btrim(coalesce(p_codigo, ''))); s public.salas%rowtype; v_seat int; v_n int; v_mano jsonb; v_idx int; v_f jsonb;
   v_fa int; v_fb int; v_izq int; v_der int; v_fd boolean; v_fi boolean; v_der_lado boolean; v_nuevo jsonb; v_quedan jsonb; v_tab jsonb;
-  v_capi boolean := false; v_pts int; v_txt text; v_nom text;
+  v_capi boolean := false; v_pts int; v_txt text; v_nom text; v_centro int := 0;
 begin
   if p_token is null or length(p_token) < 24 or length(p_token) > 128 then return jsonb_build_object('ok', false, 'error', 'token'); end if;
   select * into s from public.salas where codigo = v_cod for update;
@@ -252,7 +255,7 @@ begin
     if s.salida is not null and not ((v_fa = (s.salida ->> 0)::int and v_fb = (s.salida ->> 1)::int) or (v_fa = (s.salida ->> 1)::int and v_fb = (s.salida ->> 0)::int)) then
       return jsonb_build_object('ok', false, 'error', 'debes_salir_con_la_ficha_mayor', 'ficha', s.salida);
     end if;
-    v_nuevo := jsonb_build_array(v_fa, v_fb); v_izq := v_fa; v_der := v_fb; v_tab := jsonb_build_array(v_nuevo);
+    v_nuevo := jsonb_build_array(v_fa, v_fb); v_izq := v_fa; v_der := v_fb; v_tab := jsonb_build_array(v_nuevo); v_centro := 0;
   else
     v_fd := (v_fa = s.der or v_fb = s.der); v_fi := (v_fa = s.izq or v_fb = s.izq);
     if not v_fd and not v_fi then return jsonb_build_object('ok', false, 'error', 'no_encaja'); end if;
@@ -269,16 +272,16 @@ begin
     v_capi := jsonb_array_length(v_mano) = 1 and v_fa <> v_fb and v_fd and v_fi and s.izq <> s.der and s.capicua;
     if v_der_lado then
       v_nuevo := case when v_fa = s.der then jsonb_build_array(v_fa, v_fb) else jsonb_build_array(v_fb, v_fa) end;
-      v_tab := s.tablero || jsonb_build_array(v_nuevo); v_izq := s.izq; v_der := (v_nuevo ->> 1)::int;
+      v_tab := s.tablero || jsonb_build_array(v_nuevo); v_izq := s.izq; v_der := (v_nuevo ->> 1)::int; v_centro := s.centro;
     else
       v_nuevo := case when v_fb = s.izq then jsonb_build_array(v_fa, v_fb) else jsonb_build_array(v_fb, v_fa) end;
-      v_tab := jsonb_build_array(v_nuevo) || s.tablero; v_izq := (v_nuevo ->> 0)::int; v_der := s.der;
+      v_tab := jsonb_build_array(v_nuevo) || s.tablero; v_izq := (v_nuevo ->> 0)::int; v_der := s.der; v_centro := s.centro + 1;
     end if;
   end if;
 
   v_quedan := v_mano - v_idx;
   update public.manos set fichas = v_quedan where codigo = v_cod and asiento = v_seat;
-  update public.salas set tablero = v_tab, izq = v_izq, der = v_der, pases = 0, ultimo = v_seat where codigo = v_cod;
+  update public.salas set tablero = v_tab, izq = v_izq, der = v_der, centro = v_centro, pases = 0, ultimo = v_seat where codigo = v_cod;
   v_txt := format('%s puso %s|%s', v_nom, v_nuevo ->> 0, v_nuevo ->> 1);
 
   if jsonb_array_length(v_quedan) = 0 then      -- pegó: su equipo se anota las fichas que quedan en las demás manos

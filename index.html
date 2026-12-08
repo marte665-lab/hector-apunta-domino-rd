@@ -146,37 +146,93 @@
         }
     </style>
 <style id="mesa-online-css">
-  /* ===== Mesa RD Online: todo va aislado dentro de #mesa-online para no chocar con la Pizarra ===== */
+  /* ===== Mesa RD Online: mesa verde, fichas blancas con puntos. Todo va aislado dentro de #mesa-online para no chocar con la Pizarra ===== */
   #mesa-online { display: none; position: fixed; inset: 0; z-index: 30; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    --bg-mesa: #4a2810; --texto-color: #ffffff; --acento-rd: #ce1126; --azul-rd: #002d62;
-    background: var(--bg-mesa); color: var(--texto-color); font-family: system-ui, -apple-system, sans-serif; }
+    --acento-rd: #ce1126; --azul-rd: #002d62; --texto-color: #ffffff; --u: 28px;
+    --barra-bg: #ffffff; --barra-txt: #1b7a24;
+    --f-bg: #ffffff; --f-borde: #dfe2df; --f-sombra: #b4b9b4; --pip: #1b1b1b; --f-div: #c9cdc9;
+    --uh: min(54px, calc((100vw - 60px) / 7));
+    background-color: #2c8f2f; color: var(--texto-color); font-family: system-ui, -apple-system, sans-serif; }
   #mesa-online.abierta { display: block; }
-  #mesa-online.tema-colmado { --bg-mesa: #4a2810; background-image: radial-gradient(#5c3317, #2e1808); }
-  #mesa-online.tema-club { --bg-mesa: #0b532c; background-image: radial-gradient(#11703c, #06331b); }
-  #mesa-online.tema-patrio { --bg-mesa: #002d62; background-image: linear-gradient(135deg, #002d62 50%, #ce1126 50%); }
-  #mesa-online.tema-nocturno { --bg-mesa: #121212; background-image: none; }
-  #mesa-online .mo-wrap { min-height: 100%; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; }
+  #mesa-online.tema-club { background-color: #2c8f2f; background-image: radial-gradient(ellipse at 50% 42%, #3fae3c 0%, #2c8f2f 55%, #1d6f23 100%); }
+  #mesa-online.tema-colmado { background-color: #4a2810; background-image: radial-gradient(#5c3317, #2e1808); --barra-bg: #f4e3c8; --barra-txt: #5a3412; }
+  #mesa-online.tema-patrio { background-color: #002d62; background-image: linear-gradient(135deg, #002d62 50%, #ce1126 50%); --barra-txt: #002d62; }
+  #mesa-online.tema-nocturno { background-color: #121212; background-image: none; --barra-bg: #1f1f1f; --barra-txt: #e8e8e8; }
+  #mesa-online.fichas-negra { --f-bg: #2b2b30; --f-borde: #3c3c42; --f-sombra: #0c0c0e; --pip: #ffffff; --f-div: #58585f; }
+  #mesa-online.fichas-marfil { --f-bg: #f7edd3; --f-borde: #e4d6ae; --f-sombra: #b7a574; --pip: #3a2812; --f-div: #cdbd90; }
   #mesa-online *, #mesa-online *::before, #mesa-online *::after { box-sizing: border-box; }
-  #mesa-online .mo-barra { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,.45); padding: 8px 12px; border-radius: 12px; flex-wrap: wrap; gap: 8px; }
-  #mesa-online .mo-acciones { display: flex; gap: 6px; flex-wrap: wrap; }
-  #mesa-online .mo-btn { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3); color: #fff; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: .9rem; font-family: inherit; }
-  #mesa-online .mo-btn:hover { background: rgba(255,255,255,.25); }
+  #mesa-online .mo-wrap { min-height: 100%; display: flex; flex-direction: column; }
+
+  /* barra superior blanca, delgada */
+  #mesa-online .mo-barra { display: flex; align-items: center; justify-content: space-between; gap: 4px; background: var(--barra-bg); color: var(--barra-txt); padding: 4px 6px; min-height: 52px; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+  #mesa-online .mo-ic { background: none; border: none; color: inherit; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0; flex: 0 0 auto; }
+  #mesa-online .mo-ic:hover, #mesa-online .mo-ic:active { background: rgba(127,127,127,.18); }
+  #mesa-online .mo-ic svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+  #mesa-online .mo-titulo { flex: 1; min-width: 0; text-align: center; line-height: 1.15; }
+  #mesa-online .mo-titulo strong { display: block; font-size: 1.05rem; }
+  #mesa-online .mo-titulo small { display: block; opacity: .75; font-size: .72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #mesa-online .mo-acciones { display: flex; flex: 0 0 auto; }
+  #mesa-online .mo-cuerpo { padding: 0 12px; }
+
+  #mesa-online .mo-btn { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.4); color: #fff; padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: .88rem; font-family: inherit; }
+  #mesa-online .mo-btn:hover { background: rgba(255,255,255,.28); }
   #mesa-online .mo-primario { background: var(--acento-rd); border: none; }
-  #mesa-online .mo-aviso { margin-top: 8px; background: rgba(255,204,0,.14); border: 1px solid rgba(255,204,0,.5); color: #ffe27a; padding: 8px 12px; border-radius: 10px; font-size: .85rem; line-height: 1.4; }
-  #mesa-online .mo-tablero { flex: 1; margin: 12px 0; border: 3px solid rgba(255,255,255,.2); border-radius: 16px; background: rgba(0,0,0,.2); display: flex; align-items: center; overflow-x: auto; padding: 20px; gap: 6px; position: relative; min-height: 150px; }
-  #mesa-online .mo-tablero > :first-child { margin-left: auto; }
-  #mesa-online .mo-tablero > :last-child { margin-right: auto; }
-  #mesa-online .mo-ficha { background: #fdfbf7; color: #111; border-radius: 6px; box-shadow: 0 4px 8px rgba(0,0,0,.5); display: flex; border: 2px solid #ccc; user-select: none; -webkit-user-select: none; transition: transform .15s; flex: 0 0 auto; }
-  #mesa-online .mo-ficha.horizontal { width: 68px; height: 34px; flex-direction: row; }
-  #mesa-online .mo-ficha.vertical { width: 34px; height: 68px; flex-direction: column; }
-  #mesa-online .mo-ficha.en-mano { width: 44px; height: 84px; flex-direction: column; cursor: pointer; }
-  #mesa-online .mo-ficha.en-mano:hover, #mesa-online .mo-ficha.en-mano:focus-visible { transform: translateY(-10px); border-color: #ffcc00; outline: none; }
-  #mesa-online .mo-lado { flex: 1; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.2rem; }
-  #mesa-online .mo-ficha.horizontal .mo-lado:first-child { border-right: 2px solid #222; }
-  #mesa-online .mo-ficha.vertical .mo-lado:first-child, #mesa-online .mo-ficha.en-mano .mo-lado:first-child { border-bottom: 2px solid #222; }
-  #mesa-online .mo-mano { display: flex; justify-content: center; gap: 8px; padding: 10px; background: rgba(0,0,0,.4); border-radius: 12px; flex-wrap: wrap; min-height: 104px; align-items: center; }
-  #mesa-online .mo-lados { display: none; justify-content: center; gap: 8px; margin-bottom: 8px; }
+  #mesa-online .mo-aviso { margin: 8px 0 0; background: rgba(0,0,0,.28); border: none; color: #fff; padding: 6px 10px; border-radius: 10px; font-size: .8rem; line-height: 1.35; text-align: center; }
+
+  /* marcadores: "Ellos: 0/200" arriba del tablero y "Nosotros: 14/200" abajo, con una línea fina */
+  #mesa-online .mo-marcador { display: flex; align-items: center; gap: 10px; padding: 7px 2px; font-size: .95rem; }
+  #mesa-online .mo-marcador strong { font-size: 1.05rem; }
+  #mesa-online .mo-m-rival { border-top: 1px solid rgba(255,255,255,.4); margin-top: 8px; }
+  #mesa-online .mo-m-yo { border-bottom: 1px solid rgba(255,255,255,.4); }
+  #mesa-online .mo-pill { margin-left: auto; background: #ffd84a; color: #222; padding: 3px 12px; border-radius: 20px; font-weight: 700; font-size: .8rem; max-width: 58%; text-align: center; line-height: 1.25; }
+
+  /* jugadores: las fichas de los rivales se ven boca abajo (solo se sabe cuántas tienen) */
+  #mesa-online .mo-jugadores { display: none; gap: 6px; padding-top: 8px; justify-content: center; align-items: stretch; --dw: 13px; --dh: 21px; --ov: calc(var(--dw) * -.45); }
+  #mesa-online .mo-jugadores.n2 { --dw: 28px; --dh: 44px; --ov: 4px; }
+  #mesa-online .mo-jug { flex: 1 1 0; min-width: 0; max-width: 210px; background: rgba(0,0,0,.22); border: 2px solid transparent; border-radius: 12px; padding: 5px 6px 6px; text-align: center; font-size: .76rem; line-height: 1.25; overflow-wrap: anywhere; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; }
+  #mesa-online .mo-jugadores.n2 .mo-jug.yo { flex: 1 1 0; }
+  #mesa-online .mo-jugadores.n2 .mo-jug:not(.yo) { flex: 3 1 0; max-width: none; }
+  #mesa-online .mo-jug strong { font-size: .84rem; }
+  #mesa-online .mo-jug small { display: block; opacity: .85; }
+  #mesa-online .mo-jug.yo { border-color: rgba(255,255,255,.35); }
+  #mesa-online .mo-jug.turno { border-color: #ffd84a; box-shadow: 0 0 10px rgba(255,216,74,.6); }
+  #mesa-online .mo-dorsos { display: flex; justify-content: center; min-height: var(--dh); margin-bottom: 3px; }
+  #mesa-online .mo-dorso { flex: 0 0 auto; width: var(--dw); height: var(--dh); background: var(--f-bg); border-radius: 4px; box-shadow: 0 2px 0 var(--f-sombra); margin-left: var(--ov); }
+  #mesa-online .mo-dorso:first-child { margin-left: 0; }
+
+  /* el tablero: se dibuja en serpiente y se achica solo para caber en la pantalla */
+  #mesa-online .mo-tablero { position: relative; flex: 1 1 auto; min-height: 250px; margin: 0; padding: 0 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #mesa-online .mo-tablero > p { margin: auto; text-align: center; opacity: .85; max-width: 300px; }
+  #mesa-online .mo-lienzo { position: absolute; inset: 0; }
+  #mesa-online .mo-lienzo .mo-ficha { position: absolute; }
+
+  /* fichas: blancas con puntos negros (cuadrícula de 3×3 en cada mitad) */
+  #mesa-online .mo-ficha { position: relative; display: flex; background: var(--f-bg); color: var(--pip); border: 1px solid var(--f-borde); border-radius: calc(var(--u) * .2);
+    box-shadow: 0 calc(var(--u) * .1) 0 var(--f-sombra), 0 calc(var(--u) * .16) calc(var(--u) * .26) rgba(0,0,0,.32); user-select: none; -webkit-user-select: none; flex: 0 0 auto; transition: transform .15s; }
+  #mesa-online .mo-ficha.horizontal { width: calc(var(--u) * 2); height: var(--u); flex-direction: row; }
+  #mesa-online .mo-ficha.vertical, #mesa-online .mo-ficha.en-mano { width: var(--u); height: calc(var(--u) * 2); flex-direction: column; }
+  #mesa-online .mo-ficha::before { content: ''; position: absolute; background: var(--f-div); }
+  #mesa-online .mo-ficha.horizontal::before { left: 50%; top: 14%; bottom: 14%; width: 1.5px; transform: translateX(-50%); }
+  #mesa-online .mo-ficha.vertical::before, #mesa-online .mo-ficha.en-mano::before { top: 50%; left: 14%; right: 14%; height: 1.5px; transform: translateY(-50%); }
+  #mesa-online .mo-lado { flex: 1 1 0; min-width: 0; min-height: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: calc(var(--u) * .15); }
+  #mesa-online .mo-lado span { margin: 7%; border-radius: 50%; }
+  #mesa-online .mo-lado span.p { background: var(--pip); }
+
+  /* mi mano: fichas grandes abajo; las que no se pueden jugar salen en gris */
+  #mesa-online .mo-mano { --u: var(--uh); display: flex; justify-content: center; gap: 6px; padding: 8px 0 14px; flex-wrap: wrap; min-height: calc(var(--uh) * 2 + 22px); align-items: center; }
+  #mesa-online .mo-ficha.en-mano { cursor: pointer; }
+  #mesa-online .mo-ficha.en-mano:hover, #mesa-online .mo-ficha.en-mano:focus-visible { transform: translateY(-8px); outline: none; }
+  #mesa-online .mo-ficha.jugable { box-shadow: 0 0 0 3px #ffd84a, 0 calc(var(--u) * .1) 0 var(--f-sombra), 0 calc(var(--u) * .2) calc(var(--u) * .3) rgba(0,0,0,.4); transform: translateY(-4px); }
+  #mesa-online .mo-ficha.no-jugable { --f-bg: #6b706b; --f-borde: #7c817c; --f-sombra: #444844; --pip: #ffffff; --f-div: #8f948f; cursor: default; }
+  #mesa-online .mo-ficha.no-jugable:hover { transform: none; }
+  #mesa-online .mo-acc { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 8px 0 0; }
+  #mesa-online .mo-acc .mo-btn { padding: 7px 11px; font-size: .82rem; }
+  #mesa-online .mo-lados { display: none; justify-content: center; gap: 8px; margin-top: 8px; }
   #mesa-online .mo-lados.visible { display: flex; }
+  #mesa-online .mo-btn.necesita { background: #ffd84a; color: #000; border: none; animation: mo-pulso 1.1s ease-in-out infinite; }
+  @keyframes mo-pulso { 50% { transform: scale(1.06); } }
+
+  /* ventanas (sala, configuración, resumen) */
   #mesa-online .mo-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.8); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
   #mesa-online .mo-modal.abierto { display: flex; }
   #mesa-online .mo-contenido { background: #1e1e24; color: #fff; max-width: 500px; width: 100%; max-height: 85vh; overflow-y: auto; border-radius: 16px; padding: 20px; border: 1px solid rgba(255,255,255,.2); }
@@ -185,24 +241,10 @@
   #mesa-online .mo-card { background: rgba(255,255,255,.06); padding: 12px; border-radius: 10px; margin-bottom: 10px; }
   #mesa-online .mo-card h4 { margin: 0 0 6px 0; color: #ffcc00; }
   #mesa-online .mo-campo { width: 100%; padding: 8px; margin: 6px 0 12px; border-radius: 6px; border: none; color: #000; font-size: 1rem; }
-  #mesa-online .mo-jugadores { display: none; gap: 6px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
-  #mesa-online .mo-jug { background: rgba(0,0,0,.45); border: 2px solid transparent; border-radius: 10px; padding: 5px 6px; text-align: center; flex: 1 1 78px; max-width: 150px; font-size: .8rem; line-height: 1.25; overflow-wrap: anywhere; }
-  #mesa-online .mo-jug small { display: block; opacity: .8; }
-  #mesa-online .mo-jug.yo { border-color: rgba(255,255,255,.35); }
-  #mesa-online .mo-jug.turno { border-color: #ffcc00; box-shadow: 0 0 10px rgba(255,204,0,.6); }
-  #mesa-online .mo-ficha.jugable { border-color: #ffcc00; }
-  #mesa-online .mo-ficha.no-jugable { opacity: .4; cursor: default; }
-  #mesa-online .mo-ficha.no-jugable:hover { transform: none; border-color: #ccc; }
-  #mesa-online .mo-btn.necesita { background: #ffcc00; color: #000; border: none; animation: mo-pulso 1.1s ease-in-out infinite; }
-  @keyframes mo-pulso { 50% { transform: scale(1.06); } }
-  #mesa-online .mo-codigo { font-size: 2rem; font-weight: 900; letter-spacing: .15em; color: #ffcc00; margin: 6px 0 12px; }
+  #mesa-online .mo-codigo { font-size: 2rem; font-weight: 900; letter-spacing: .15em; color: #ffd84a; margin: 6px 0 12px; }
   #mesa-online .mo-res-manos { display: grid; gap: 6px; margin: 10px 0; font-size: .9rem; }
   #mesa-online .mo-res-manos div { background: rgba(255,255,255,.06); border-radius: 8px; padding: 6px 10px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   #mesa-online .mo-espera { margin: auto; text-align: center; }
-  @media (max-width: 440px) {      /* las 7 fichas caben en una sola fila en el celular */
-    #mesa-online .mo-mano { gap: 5px; padding: 8px 6px; min-height: 96px; }
-    #mesa-online .mo-ficha.en-mano { width: 42px; height: 80px; }
-  }
 </style>
 </head>
 <body class="theme-colmado text-white selection:bg-amber-500 selection:text-slate-900">
@@ -884,52 +926,42 @@
     </div>
 
     <!-- ============ MESA RD ONLINE (vista aparte: se abre con el botón "Mesa Online") ============ -->
-    <div id="mesa-online" class="tema-colmado" role="dialog" aria-label="Mesa RD Online">
+    <div id="mesa-online" class="tema-club" role="dialog" aria-label="Mesa RD Online">
       <div class="mo-wrap">
-        <div>
-          <div class="mo-barra">
-            <div>
-              <strong>🇩🇴 Mesa RD Online</strong>
-              <span id="mo-sala-badge" style="font-size:.8rem; opacity:.8; margin-left:6px;">Sin sala</span>
-            </div>
-            <div class="mo-acciones">
-              <button class="mo-btn" onclick="mesaCerrar()">← Pizarra</button>
-              <button class="mo-btn mo-primario" onclick="moModal('mo-lobby', true)">🌐 Sala Online</button>
-              <button class="mo-btn" onclick="openModal('modal-cultura')">📖 Reglas e Historia</button>
-              <button class="mo-btn" onclick="moModal('mo-config', true)">⚙ Configuración</button>
-            </div>
+        <div class="mo-barra">
+          <button class="mo-ic" onclick="mesaCerrar()" aria-label="Volver a la Pizarra" title="Volver a la Pizarra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="mo-titulo"><strong id="mo-ronda">Práctica</strong><small id="mo-sala-badge">Sin sala</small></div>
+          <div class="mo-acciones">
+            <button class="mo-ic" onclick="moModal('mo-lobby', true)" aria-label="Sala Online" title="Sala Online"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3 3.2 15 0 18M12 3c-3.2 3-3.2 15 0 18"/></svg></button>
+            <button class="mo-ic" onclick="openModal('modal-cultura')" aria-label="Reglas e Historia" title="Reglas e Historia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg></button>
+            <button class="mo-ic" onclick="moModal('mo-config', true)" aria-label="Configuración" title="Configuración"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
           </div>
-          <div id="mo-aviso" class="mo-aviso">Practicando solo. Para jugar con tus amigos toca “🌐 Sala Online”.</div>
+        </div>
 
-          <div class="mo-barra" style="margin-top:8px; justify-content:space-around; text-align:center;">
-            <div>
-              <small id="mo-eq1">Pareja 1 (Tú)</small><br>
-              <strong id="mo-pts-p1" style="font-size:1.4rem;">0</strong> / <span class="mo-meta">200</span>
-              <span title="Zapateras">👞 <span id="mo-zap1">0</span></span>
-            </div>
-            <div id="mo-estado" style="background:#ffcc00; color:#000; padding:4px 12px; border-radius:20px; font-weight:bold; font-size:.85rem;">Esperando jugadores...</div>
-            <div>
-              <small id="mo-eq2">Pareja 2 (Rivales)</small><br>
-              <strong id="mo-pts-p2" style="font-size:1.4rem;">0</strong> / <span class="mo-meta">200</span>
-              <span title="Zapateras">👞 <span id="mo-zap2">0</span></span>
-            </div>
-          </div>
+        <div class="mo-cuerpo">
+          <div id="mo-aviso" class="mo-aviso">Practicando solo. Para jugar con tus amigos toca el globo de arriba (Sala Online).</div>
           <div id="mo-jugadores" class="mo-jugadores"></div>
+          <div class="mo-marcador mo-m-rival">
+            <span><span id="mo-eq2">Pareja 2 (Rivales)</span>: <strong id="mo-pts-p2">0</strong>/<span class="mo-meta">200</span></span>
+            <span title="Zapateras">👞 <span id="mo-zap2">0</span></span>
+            <div id="mo-estado" class="mo-pill">Esperando jugadores...</div>
+          </div>
         </div>
 
         <div id="mo-tablero" class="mo-tablero">
-          <p style="opacity:.6; margin:auto; text-align:center;">Toca “Repartir fichas” para practicar con tus 7 fichas, o toca “🌐 Sala Online” para jugar con amigos.</p>
+          <p>Toca “Repartir fichas” para practicar con tus 7 fichas, o toca el globo de arriba para jugar con amigos.</p>
         </div>
 
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
-            <span style="font-size:.85rem;">Tus Fichas:</span>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="mo-btn mo-primario" id="mo-btn-siguiente" onclick="moSiguiente()" style="display:none;">▶ Siguiente mano</button>
-              <button class="mo-btn" id="mo-btn-repartir" onclick="moRepartir()">🎴 Repartir fichas</button>
-              <button class="mo-btn" id="mo-btn-pasar" onclick="moPasar()">✋ Pasar</button>
-              <button class="mo-btn" onclick="moTabla()">💥 ¡Dar Tabla!</button>
-            </div>
+        <div class="mo-cuerpo">
+          <div class="mo-marcador mo-m-yo">
+            <span><span id="mo-eq1">Pareja 1 (Tú)</span>: <strong id="mo-pts-p1">0</strong>/<span class="mo-meta">200</span></span>
+            <span title="Zapateras">👞 <span id="mo-zap1">0</span></span>
+          </div>
+          <div class="mo-acc">
+            <button class="mo-btn mo-primario" id="mo-btn-siguiente" onclick="moSiguiente()" style="display:none;">▶ Siguiente mano</button>
+            <button class="mo-btn" id="mo-btn-repartir" onclick="moRepartir()">🎴 Repartir fichas</button>
+            <button class="mo-btn" id="mo-btn-pasar" onclick="moPasar()">✋ Pasar</button>
+            <button class="mo-btn" onclick="moTabla()">💥 ¡Dar Tabla!</button>
           </div>
           <div id="mo-lados" class="mo-lados"></div>
           <div id="mo-mano" class="mo-mano"></div>
@@ -984,6 +1016,14 @@
               <button class="mo-btn" onclick="moTema('tema-club')">🟢 Paño Verde</button>
               <button class="mo-btn" onclick="moTema('tema-patrio')">🇩🇴 Orgullo Patrio</button>
               <button class="mo-btn" onclick="moTema('tema-nocturno')">🌙 Modo Nocturno</button>
+            </div>
+          </div>
+          <div class="mo-card">
+            <h4>⚪ Estilo de Fichas</h4>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:8px;">
+              <button class="mo-btn" onclick="moFichas('blanca')">Blancas</button>
+              <button class="mo-btn" onclick="moFichas('negra')">Negras</button>
+              <button class="mo-btn" onclick="moFichas('marfil')">Marfil</button>
             </div>
           </div>
           <div class="mo-card">
@@ -2169,7 +2209,7 @@ function startRematch() {
   const MESA_SUPABASE_URL = 'https://hjwbgizabxkpyvlmjnmc.supabase.co';   // proyecto propio del dominó (aparte del gimnasio)
   const MESA_SUPABASE_KEY = 'sb_publishable_01laPCbCEQohmxgoZ9ue8g_Hfy1LdR2';   // clave pública (publishable): no abre nada por sí sola
   const $ = id => document.getElementById(id);
-  const LS = { tema: 'tema_domino_rd', meta: 'mesa_meta_domino_rd', pase: 'mesa_pase_domino_rd', cap: 'mesa_capicua_domino_rd' };
+  const LS = { tema: 'tema_domino_rd', fichas: 'fichas_domino_rd', meta: 'mesa_meta_domino_rd', pase: 'mesa_pase_domino_rd', cap: 'mesa_capicua_domino_rd' };
   const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const leer = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const aviso = m => { if (typeof showToast === 'function') showToast(m); else alert(m); };
@@ -2183,7 +2223,7 @@ function startRematch() {
     abierta = quiere;
     $('mesa-online').classList.toggle('abierta', quiere);
     document.body.style.overflow = quiere ? 'hidden' : '';
-    if (quiere) $('mesa-online').scrollTop = 0; else cerrarModales();
+    if (quiere) { $('mesa-online').scrollTop = 0; repintar(); } else cerrarModales();
     vistaCambio(quiere);
   }
   function cerrarModales() { ['mo-lobby', 'mo-config', 'mo-resumen'].forEach(id => $(id).classList.remove('abierto')); }
@@ -2197,10 +2237,16 @@ function startRematch() {
 
   /* ---------- fondo de mesa y configuración (se recuerdan en el celular) ---------- */
   const TEMAS = ['tema-colmado', 'tema-club', 'tema-patrio', 'tema-nocturno'];
+  const FICHAS = ['blanca', 'negra', 'marfil'];
+  const poner_tema = t => TEMAS.forEach(x => $('mesa-online').classList.toggle(x, x === t));
+  const poner_fichas = t => FICHAS.forEach(x => $('mesa-online').classList.toggle('fichas-' + x, x === t && t !== 'blanca'));
   window.moTema = t => {
     if (!TEMAS.includes(t)) return;
-    $('mesa-online').className = t + (abierta ? ' abierta' : '');
-    guardar(LS.tema, t);
+    poner_tema(t); guardar(LS.tema, t);
+  };
+  window.moFichas = t => {
+    if (!FICHAS.includes(t)) return;
+    poner_fichas(t); guardar(LS.fichas, t);
   };
   window.moConfig = () => {
     const meta = $('mo-meta').value;
@@ -2208,7 +2254,8 @@ function startRematch() {
     guardar(LS.meta, meta); guardar(LS.pase, $('mo-pase').checked ? '1' : '0'); guardar(LS.cap, $('mo-capicua').checked ? '1' : '0');
   };
   (function restaurar() {
-    const t = leer(LS.tema); if (TEMAS.includes(t)) $('mesa-online').className = t;
+    const t = leer(LS.tema); if (TEMAS.includes(t)) poner_tema(t);
+    const fi = leer(LS.fichas); if (FICHAS.includes(fi)) poner_fichas(fi);
     const m = leer(LS.meta); if (['100', '150', '200'].includes(m)) $('mo-meta').value = m;
     if (leer(LS.pase) === '0') $('mo-pase').checked = false;
     if (leer(LS.cap) === '0') $('mo-capicua').checked = false;
@@ -2240,29 +2287,105 @@ function startRematch() {
     for (let i = f.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [f[i], f[k]] = [f[k], f[i]]; }   // Fisher-Yates
     return f;
   }
-  const elFicha = (f, clase) => {
+  /* Una ficha dibujada con sus puntos. f = {a, b} en el orden de la cadena; flip = mostrar primero la mitad b.
+     Cada ficha lleva data-a / data-b (sus valores) para que se pueda leer sin mirar el dibujo. */
+  const PUNTOS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+  const SEIS_ACOSTADO = [0, 1, 2, 6, 7, 8];
+  function mitad(v, acostada) {
+    const m = document.createElement('div'); m.className = 'mo-lado'; m.dataset.v = v;
+    const usa = (v === 6 && acostada) ? SEIS_ACOSTADO : PUNTOS[v] || [];
+    for (let i = 0; i < 9; i++) { const c = document.createElement('span'); if (usa.includes(i)) c.className = 'p'; m.appendChild(c); }
+    return m;
+  }
+  const elFicha = (f, clase, flip) => {
     const d = document.createElement('div'); d.className = 'mo-ficha ' + clase;
-    d.innerHTML = '<div class="mo-lado">' + f.a + '</div><div class="mo-lado">' + f.b + '</div>';
+    d.dataset.a = f.a; d.dataset.b = f.b;
+    const acostada = clase.indexOf('horizontal') >= 0;
+    d.appendChild(mitad(flip ? f.b : f.a, acostada)); d.appendChild(mitad(flip ? f.a : f.b, acostada));
     return d;
   };
 
+  /* Serpiente: la primera ficha va al centro y la cadena sale por los dos lados (derecha: baja; izquierda: sube).
+     Cuando la fila se llena, dobla con dos fichas paradas y sigue en sentido contrario. Las posiciones están en
+     "unidades" (media ficha) y no dependen del celular: todos ven la misma figura, solo cambia el tamaño. */
+  const X_MAX = 7, X_MIN = -7;
+  function trazar(tab, centro) {
+    const out = new Array(tab.length);
+    if (!tab.length) return out;
+    centro = Math.max(0, Math.min(centro | 0, tab.length - 1));
+    const c = tab[centro], dc = c[0] === c[1];
+    out[centro] = { x: dc ? -.5 : -1, y: dc ? -1 : -.5, w: dc ? 1 : 2, h: dc ? 2 : 1, v: dc, first: c[0], second: c[1] };
+    const x0 = dc ? .5 : 1, der = [], izq = [];
+    for (let i = centro + 1; i < tab.length; i++) der.push({ i, dentro: tab[i][0], fuera: tab[i][1] });
+    for (let i = centro - 1; i >= 0; i--) izq.push({ i, dentro: tab[i][1], fuera: tab[i][0] });
+    brazo(der, false); brazo(izq, true);
+    return out;
+
+    function brazo(lista, espejo) {       // el brazo se calcula siempre como el derecho; el izquierdo se gira 180°
+      let dir = 1, xe = x0, Y = 0, ult = null, esq = 0, ytop = 0, colx = 0;
+      lista.forEach(t => {
+        const dbl = t.dentro === t.fuera;
+        let p = null;
+        if (esq === 0) {
+          const w = dbl ? 1 : 2, h = dbl ? 2 : 1;
+          if (dir === 1 ? xe + w <= X_MAX : xe - w >= X_MIN) {
+            p = { x: dir === 1 ? xe : xe - w, y: Y - h / 2, w, h, v: dbl, first: dir === 1 ? t.dentro : t.fuera, second: dir === 1 ? t.fuera : t.dentro };
+            xe = dir === 1 ? xe + w : xe - w; ult = p;
+          } else { colx = dir === 1 ? xe - 1 : xe; ytop = Y + (ult && ult.h === 2 ? 1 : .5); esq = 1; }
+        }
+        if (!p) {                         // esquina: dos fichas paradas, una debajo de la otra
+          if (esq === 1) { p = { x: colx, y: ytop, w: 1, h: 2, v: true, first: t.dentro, second: t.fuera }; esq = 2; }
+          else {
+            p = { x: colx, y: ytop + 2, w: 1, h: 2, v: true, first: t.dentro, second: t.fuera };
+            esq = 0; Y = ytop + 3.5; xe = dir === 1 ? colx : colx + 1; dir = -dir; ult = null;
+          }
+        }
+        out[t.i] = espejo ? { x: -p.x - p.w, y: -p.y - p.h, w: p.w, h: p.h, v: p.v, first: p.second, second: p.first } : p;
+      });
+    }
+  }
+  window.__moTrazar = trazar;            // (para las pruebas)
+
+  let TAB_ULT = null;                    // último tablero dibujado: se vuelve a dibujar si cambia el tamaño de la pantalla
+  function pintarTablero(tb, tab, centro) {
+    TAB_ULT = { tab, centro };
+    const pos = trazar(tab, centro);
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    pos.forEach(p => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x + p.w); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y + p.h); });
+    const aw = Math.max(tb.clientWidth - 24, 140), ah = Math.max(tb.clientHeight - 16, 140);
+    const u = Math.max(10, Math.min(34, Math.floor(Math.min(aw / (x1 - x0), ah / (y1 - y0)))));
+    const ox = Math.round((tb.clientWidth - (x1 - x0) * u) / 2), oy = Math.round((tb.clientHeight - (y1 - y0) * u) / 2);
+    const lien = document.createElement('div'); lien.className = 'mo-lienzo'; lien.style.setProperty('--u', u + 'px');
+    tab.forEach((f, i) => {
+      const p = pos[i], d = elFicha({ a: f[0], b: f[1] }, p.v ? 'vertical' : 'horizontal', p.first !== f[0]);
+      d.style.left = (ox + Math.round((p.x - x0) * u)) + 'px'; d.style.top = (oy + Math.round((p.y - y0) * u)) + 'px';
+      lien.appendChild(d);
+    });
+    tb.appendChild(lien);
+  }
+  function repintar() {
+    if (!TAB_ULT) return;
+    const tb = $('mo-tablero'); tb.innerHTML = ''; pintarTablero(tb, TAB_ULT.tab, TAB_ULT.centro);
+  }
+  let _rz = null;
+  window.addEventListener('resize', () => { clearTimeout(_rz); _rz = setTimeout(repintar, 120); });
+
   /* ---------- práctica solo ---------- */
-  const P = { mano: [], tab: { fichas: [], izq: null, der: null }, activo: false };
+  const P = { mano: [], tab: { fichas: [], izq: null, der: null, centro: 0 }, activo: false };
   const estado = t => { $('mo-estado').textContent = t; };
   function dibujar() {
     const mano = $('mo-mano'); mano.innerHTML = '';
     P.mano.forEach((f, i) => {
       const d = elFicha(f, 'en-mano'); d.tabIndex = 0; d.setAttribute('role', 'button'); d.setAttribute('aria-label', 'Ficha ' + f.a + ' ' + f.b);
+      if (P.activo && P.tab.fichas.length && !encaja(f, 'der') && !encaja(f, 'izq')) d.classList.add('no-jugable');   // en gris: no se puede jugar
       d.onclick = () => jugar(i);
       d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jugar(i); } };
       mano.appendChild(d);
     });
-    const tb = $('mo-tablero'); tb.innerHTML = '';
+    const tb = $('mo-tablero'); tb.innerHTML = ''; TAB_ULT = null;
     if (!P.tab.fichas.length) {
-      tb.innerHTML = '<p style="opacity:.6; margin:auto; text-align:center;">' + (P.activo ? 'La mesa está vacía: pon tu primera ficha.' : 'Toca “Repartir fichas” para practicar con tus 7 fichas, o toca “🌐 Sala Online” para jugar con amigos.') + '</p>';
-    }
-    P.tab.fichas.forEach(f => tb.appendChild(elFicha(f, f.doble ? 'vertical' : 'horizontal')));
-    const ult = tb.lastElementChild; if (ult && P.tab.fichas.length) ult.scrollIntoView({ block: 'nearest', inline: 'center' });
+      tb.innerHTML = '<p>' + (P.activo ? 'La mesa está vacía: pon tu primera ficha.' : 'Toca “Repartir fichas” para practicar con tus 7 fichas, o toca el globo de arriba para jugar con amigos.') + '</p>';
+    } else pintarTablero(tb, P.tab.fichas.map(f => [f.a, f.b]), P.tab.centro | 0);
   }
   // devuelve la ficha ya girada para pegarla por ese lado, o null si no encaja
   function encaja(f, lado) {
@@ -2273,7 +2396,7 @@ function startRematch() {
     return null;
   }
   function repartirPractica() {
-    P.mano = generar28().slice(0, 7); P.tab = { fichas: [], izq: null, der: null }; P.activo = true;
+    P.mano = generar28().slice(0, 7); P.tab = { fichas: [], izq: null, der: null, centro: 0 }; P.activo = true;
     $('mo-lados').classList.remove('visible');
     estado(P.mano.some(f => f.a === 6 && f.b === 6) ? 'Tienes el 6-6: ¡sales tú!' : 'Práctica: toca una ficha');
     dibujar();
@@ -2282,9 +2405,9 @@ function startRematch() {
   function poner(i, lado) {
     const f = P.mano[i], o = encaja(f, lado); if (!o) return;
     const capicua = P.tab.fichas.length > 0 && !f.doble && P.mano.length === 1 && encaja(f, 'izq') && encaja(f, 'der') && P.tab.izq !== P.tab.der;
-    if (!P.tab.fichas.length) { P.tab.izq = o.a; P.tab.der = o.b; P.tab.fichas.push(o); }
+    if (!P.tab.fichas.length) { P.tab.izq = o.a; P.tab.der = o.b; P.tab.fichas.push(o); P.tab.centro = 0; }
     else if (lado === 'der') { P.tab.fichas.push(o); P.tab.der = o.b; }
-    else { P.tab.fichas.unshift(o); P.tab.izq = o.a; }
+    else { P.tab.fichas.unshift(o); P.tab.izq = o.a; P.tab.centro++; }
     P.mano.splice(i, 1); $('mo-lados').classList.remove('visible'); golpe(); dibujar();
     if (!P.mano.length) {
       const extra = capicua && $('mo-capicua').checked;
@@ -2393,6 +2516,7 @@ function startRematch() {
   function renderOnline(st) {
     const eq = miEq(st), riv = 1 - eq, n = st.n, plural = st.modo === 'parejas';
     $('mo-sala-badge').textContent = 'Sala ' + st.codigo;
+    $('mo-ronda').textContent = st.estado === 'esperando' ? 'En espera' : 'Mano ' + st.mano_num;
     document.querySelectorAll('#mesa-online .mo-meta').forEach(el => { el.textContent = st.meta; });
     $('mo-eq1').textContent = plural ? 'Nosotros (tú y tu pareja)' : 'Tú'; $('mo-eq2').textContent = plural ? 'Ellos (rivales)' : 'Rival';
     $('mo-pts-p1').textContent = st.puntos['p' + (eq + 1)]; $('mo-pts-p2').textContent = st.puntos['p' + (riv + 1)];
@@ -2400,13 +2524,19 @@ function startRematch() {
     $('mo-aviso').textContent = st.evento || '';
 
     // jugadores alrededor de la mesa (yo primero, luego en orden de turno)
-    const bar = $('mo-jugadores'); bar.style.display = 'flex'; bar.innerHTML = '';
+    const bar = $('mo-jugadores'); bar.style.display = 'flex'; bar.innerHTML = ''; bar.className = 'mo-jugadores ' + (n === 2 ? 'n2' : 'n4');
     for (let k = 0; k < n; k++) {
       const seat = (st.yo + k) % n, j = st.jugadores.find(x => x.asiento === seat);
       const d = crear('div', null, 'mo-jug' + (k === 0 ? ' yo' : '') + (st.estado === 'jugando' && st.turno === seat ? ' turno' : ''));
+      if (k > 0 && j && st.estado !== 'esperando' && j.fichas > 0) {        // sus fichas, boca abajo
+        const dd = crear('div', null, 'mo-dorsos'); dd.setAttribute('aria-hidden', 'true');
+        for (let q = 0; q < j.fichas; q++) dd.appendChild(crear('span', null, 'mo-dorso'));
+        d.appendChild(dd);
+      }
       d.appendChild(crear('strong', j ? j.nombre : 'Libre'));
       const rol = k === 0 ? 'Tú' : (plural ? (k === 2 ? 'Tu pareja' : 'Rival') : 'Rival');
-      d.appendChild(crear('small', rol + (j && st.estado !== 'esperando' ? ' · ' + j.fichas + (j.fichas === 1 ? ' ficha' : ' fichas') : '')));
+      d.appendChild(crear('small', rol));
+      if (j && st.estado !== 'esperando') d.appendChild(crear('small', j.fichas + (j.fichas === 1 ? ' ficha' : ' fichas')));
       bar.appendChild(d);
     }
 
@@ -2416,7 +2546,7 @@ function startRematch() {
       : st.estado === 'mano_terminada' ? 'Mano terminada' : 'Partida terminada');
 
     // la mesa
-    const tb = $('mo-tablero'); tb.innerHTML = '';
+    const tb = $('mo-tablero'); tb.innerHTML = ''; TAB_ULT = null;
     if (st.estado === 'esperando') {
       const c = crear('div', null, 'mo-espera');
       c.appendChild(crear('p', 'Comparte este código con tus amigos:'));
@@ -2430,8 +2560,7 @@ function startRematch() {
         : nombreDe(st, st.turno) + ' va a salir' + (st.salida ? ' con el ' + st.salida[0] + '-' + st.salida[1] : '') + '…', 'mo-vacia'));
       tb.lastChild.style.cssText = 'opacity:.7; margin:auto; text-align:center;';
     } else {
-      st.tablero.forEach(f => tb.appendChild(elFicha({ a: f[0], b: f[1], doble: f[0] === f[1] }, f[0] === f[1] ? 'vertical' : 'horizontal')));
-      const ult = tb.lastElementChild; if (ult) ult.scrollIntoView({ block: 'nearest', inline: 'center' });
+      pintarTablero(tb, st.tablero, st.centro | 0);
     }
     if (ultLen >= 0 && st.tablero.length > ultLen) golpe();
     ultLen = st.tablero.length;
@@ -2442,7 +2571,7 @@ function startRematch() {
     const mano = $('mo-mano'); mano.innerHTML = ''; $('mo-lados').classList.remove('visible');
     const fichas = st.mi_mano.slice().sort((x, y) => (x[0] + x[1]) - (y[0] + y[1]) || x[0] - y[0]);
     fichas.forEach(f => {
-      const d = elFicha({ a: f[0], b: f[1], doble: f[0] === f[1] }, 'en-mano'); d.setAttribute('role', 'button'); d.setAttribute('aria-label', 'Ficha ' + f[0] + ' ' + f[1]);
+      const d = elFicha({ a: f[0], b: f[1] }, 'en-mano'); d.setAttribute('role', 'button'); d.setAttribute('aria-label', 'Ficha ' + f[0] + ' ' + f[1]);
       if (miTurno) d.classList.add(puedeJugar(st, f) ? 'jugable' : 'no-jugable');
       d.tabIndex = 0; d.onclick = () => jugarOnline(f);
       d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jugarOnline(f); } };
@@ -2531,7 +2660,7 @@ function startRematch() {
   }
   function lobbyRender() {
     const nom = leer(LSO.nombre); if (nom && !$('mo-nombre').value) $('mo-nombre').value = nom;
-    $('mo-lobby-reglas').textContent = 'Las mesas que tú crees: meta ' + $('mo-meta').value + ' · Pase corrido ' + ($('mo-pase').checked ? 'sí' : 'no') + ' · Capicúa ' + ($('mo-capicua').checked ? 'sí' : 'no') + '. Se cambian en ⚙ Configuración.';
+    $('mo-lobby-reglas').textContent = 'Las mesas que tú crees: meta ' + $('mo-meta').value + ' · Pase corrido ' + ($('mo-pase').checked ? 'sí' : 'no') + ' · Capicúa ' + ($('mo-capicua').checked ? 'sí' : 'no') + '. Se cambian en Configuración (la rueda de arriba).';
     $('mo-lobby-sala').style.display = SALA ? 'block' : 'none'; $('mo-lobby-form').style.display = SALA ? 'none' : 'block';
     $('mo-lobby-codigo').textContent = SALA || '';
   }
@@ -2543,10 +2672,10 @@ function startRematch() {
   }
   function resetVista() {
     clearTimeout(timer); timer = null; ST = null; version = -1; ultLen = -1; ultimoResumen = '';
-    $('mo-sala-badge').textContent = 'Sin sala'; $('mo-jugadores').style.display = 'none'; $('mo-jugadores').innerHTML = '';
+    $('mo-sala-badge').textContent = 'Sin sala'; $('mo-ronda').textContent = 'Práctica'; $('mo-jugadores').style.display = 'none'; $('mo-jugadores').innerHTML = '';
     $('mo-pts-p1').textContent = '0'; $('mo-pts-p2').textContent = '0'; $('mo-zap1').textContent = '0'; $('mo-zap2').textContent = '0';
     $('mo-eq1').textContent = 'Pareja 1 (Tú)'; $('mo-eq2').textContent = 'Pareja 2 (Rivales)';
-    $('mo-aviso').textContent = 'Practicando solo. Para jugar con tus amigos toca “🌐 Sala Online”.';
+    $('mo-aviso').textContent = 'Practicando solo. Para jugar con tus amigos toca el globo de arriba (Sala Online).';
     $('mo-btn-repartir').style.display = ''; $('mo-btn-siguiente').style.display = 'none'; $('mo-btn-pasar').classList.remove('necesita');
     $('mo-lados').classList.remove('visible'); window.moModal('mo-resumen', false);
     window.moConfig(); dibujar(); estado(P.activo ? 'Práctica: toca una ficha' : 'Esperando jugadores...');

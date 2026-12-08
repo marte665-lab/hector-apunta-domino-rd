@@ -1,5 +1,5 @@
 /* Héctor Apunta Domino RD · service worker: permite abrirla sin conexión */
-const CACHE = 'domino-rd-v3';
+const CACHE = 'domino-rd-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
