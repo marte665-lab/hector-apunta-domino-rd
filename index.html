@@ -188,6 +188,14 @@
   #mesa-online .mo-pill { margin-left: auto; background: #ffd84a; color: #222; padding: 3px 12px; border-radius: 20px; font-weight: 700; font-size: .8rem; max-width: 58%; text-align: center; line-height: 1.25; }
 
   /* jugadores: las fichas de los rivales se ven boca abajo (solo se sabe cuántas tienen) */
+  #mesa-online .mo-marcador strong { font-size: 2.3rem; line-height: 1; font-weight: 900; }
+  #mesa-online .mo-pila-box { display: none; align-items: center; justify-content: center; gap: 10px; margin: 6px auto 0; }
+  #mesa-online .mo-pila-box.abierto { display: flex; }
+  #mesa-online .mo-pila { position: relative; width: 58px; height: 36px; border-radius: 7px; background: #f4f1e6; border: 2px solid #333; box-shadow: 3px 3px 0 #d8d2bd, 6px 6px 0 #b9b195; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #222; cursor: default; user-select: none; }
+  #mesa-online .mo-pila.mo-pila-listo { cursor: pointer; outline: 3px solid #ffd54a; animation: moPilaPulso 1s infinite; }
+  @keyframes moPilaPulso { 50% { transform: scale(1.08); } }
+  #mesa-online .mo-pila-n { font-weight: 800; font-size: .95rem; color: #fff; text-shadow: 0 1px 2px #000; }
+  #mesa-online .mo-ganador { font-size: 2rem; font-weight: 900; color: #ffd54a; text-align: center; text-shadow: 0 3px 0 #000; margin: 4px 0 10px; line-height: 1.1; }
   #mesa-online .mo-jugadores { display: none; gap: 6px; padding-top: 8px; justify-content: center; align-items: stretch; --dw: 13px; --dh: 21px; --ov: calc(var(--dw) * -.45); }
   #mesa-online .mo-jugadores.n2 { --dw: 28px; --dh: 44px; --ov: 4px; }
   #mesa-online .mo-jug { flex: 1 1 0; min-width: 0; max-width: 210px; background: rgba(0,0,0,.22); border: 2px solid transparent; border-radius: 12px; padding: 5px 6px 6px; text-align: center; font-size: .76rem; line-height: 1.25; overflow-wrap: anywhere; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; }
@@ -942,6 +950,7 @@
         <div class="mo-cuerpo">
           <div id="mo-aviso" class="mo-aviso">Practicando solo. Para jugar con tus amigos toca el globo de arriba (Sala Online).</div>
           <div id="mo-jugadores" class="mo-jugadores"></div>
+          <div id="mo-pila-box" class="mo-pila-box"><div id="mo-pila-vis" class="mo-pila" role="button" tabindex="0" title="Pila de fichas">0</div><span id="mo-pila-txt" class="mo-pila-n"></span></div>
           <div class="mo-marcador mo-m-rival">
             <span><span id="mo-eq2">Pareja 2 (Rivales)</span>: <strong id="mo-pts-p2">0</strong>/<span class="mo-meta">200</span></span>
             <span title="Zapateras">👞 <span id="mo-zap2">0</span></span>
@@ -991,10 +1000,11 @@
             <label for="mo-nombre">Tu Nombre o Apodo:</label>
             <input type="text" id="mo-nombre" class="mo-campo" maxlength="20" placeholder="Ej: Héctor" autocomplete="off">
             <label for="mo-modo">Tipo de Dominó:</label>
-            <select id="mo-modo" class="mo-campo" style="margin-bottom:14px;">
+            <select id="mo-modo" class="mo-campo" style="margin-bottom:14px;" onchange="moModoCambio()">
               <option value="parejas">👥 Parejas (4 Jugadores - Clásico RD)</option>
               <option value="cara_a_cara">👤 Mano a Mano / Cara a Cara (2 Jugadores)</option>
             </select>
+            <label id="mo-pila-label" style="display:none; margin:0 0 12px;"><input type="checkbox" id="mo-con-pila"> Con pila de 14 fichas (si no puedes jugar, recargas y el rival se anota 30)</label>
             <button class="mo-btn mo-primario" id="mo-btn-crear" style="width:100%; padding:10px; margin-bottom:14px;" onclick="moCrear()">➕ Crear Mesa Nueva</button>
             <hr style="border-color:#333; margin:14px 0;">
             <label for="mo-codigo">¿Tienes un código de sala?</label>
@@ -1047,6 +1057,7 @@
       <div id="mo-resumen" class="mo-modal">
         <div class="mo-contenido">
           <div class="mo-cab"><h3 id="mo-res-titulo">Mano terminada</h3><button class="mo-btn" onclick="moModal('mo-resumen', false)" aria-label="Cerrar">✕</button></div>
+          <p id="mo-res-ganador" class="mo-ganador" style="display:none;"></p>
           <p id="mo-res-texto" style="margin:0 0 6px; font-weight:bold;"></p>
           <p id="mo-res-pts" style="margin:0 0 6px; opacity:.9;"></p>
           <div id="mo-res-manos" class="mo-res-manos"></div>
@@ -2265,9 +2276,15 @@ function startRematch() {
 
   /* ---------- golpe de ficha: vibración + sonido de madera ---------- */
   let ctx = null;
+  const SONIDOS = {};
+  function sonar(nombre) {
+    if (typeof state !== 'undefined' && state && state.soundEnabled === false) return;
+    try { const a = SONIDOS[nombre] || (SONIDOS[nombre] = new Audio('sounds/' + nombre + '.mp3')); a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  }
   function golpe() {
     try { if (navigator.vibrate) navigator.vibrate([80, 40, 80]); } catch (e) {}
-    if (typeof state !== 'undefined' && state && state.soundEnabled === false) return;
+    sonar('ficha-click');
+    return;
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try {
       if (!ctx) ctx = new AC();
@@ -2514,6 +2531,7 @@ function startRematch() {
   }
   const crear = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
 
+  let ultPila = -1;
   function renderOnline(st) {
     const eq = miEq(st), riv = 1 - eq, n = st.n, plural = st.modo === 'parejas';
     $('mo-sala-badge').textContent = 'Sala ' + st.codigo;
@@ -2565,8 +2583,21 @@ function startRematch() {
     }
     if (ultLen >= 0 && st.tablero.length > ultLen) golpe();
     ultLen = st.tablero.length;
-    if (miTurno && !ultMiTurno) { try { if (navigator.vibrate) navigator.vibrate(150); } catch (e) {} }
+    if (miTurno && !ultMiTurno) { try { if (navigator.vibrate) navigator.vibrate(150); } catch (e) {} sonar('aviso-bips'); }
     ultMiTurno = miTurno;
+
+    // pila (solo cara a cara con pila): la pila es pública en cantidad, nunca en fichas
+    const pilaBox = $('mo-pila-box'), conPila = !!st.con_pila && st.estado !== 'esperando';
+    pilaBox.classList.toggle('abierto', conPila);
+    if (conPila) {
+      const pv = $('mo-pila-vis'), necesita = miTurno && st.tablero.length > 0 && !st.mi_mano.some(f => puedeJugar(st, f));
+      pv.textContent = st.pila_n;
+      pv.classList.toggle('mo-pila-listo', necesita && st.pila_n > 0);
+      pv.onclick = () => { if (necesita && st.pila_n > 0) window.moPasar(); };
+      $('mo-pila-txt').textContent = st.pila_n > 0 ? (necesita ? '¡Toca la pila para recargar!' : 'fichas en la pila') : 'Pila vacía';
+      if (ultPila >= 0 && st.pila_n < ultPila) sonar('pila-fichas-caen');
+      ultPila = st.pila_n;
+    }
 
     // mi mano
     const mano = $('mo-mano'); mano.innerHTML = ''; $('mo-lados').classList.remove('visible');
@@ -2603,6 +2634,15 @@ function startRematch() {
       if (r.partida.zapatera) titulo += gane ? ' 👞 ¡ZAPATERA!' : ' 👞 (zapatera)';
     }
     $('mo-res-titulo').textContent = titulo;
+    const gan = $('mo-res-ganador');
+    if (r.equipo) {
+      const eqG = +String(r.equipo).slice(1) - 1;
+      const nombres = [];
+      for (let seat = 0; seat < st.n; seat++) if ((st.modo === 'parejas' ? seat % 2 : seat) === eqG) nombres.push(nombreDe(st, seat));
+      gan.textContent = '🎉 ¡Gano ' + nombres.join(' y ') + '! ¡Yupiii!';
+    } else { gan.textContent = '🤝 Empate: nadie se anota'; }
+    gan.style.display = '';
+    if (fin) sonar('ganador'); else sonar('celebracion');
     $('mo-res-texto').textContent = r.texto || '';
     $('mo-res-pts').textContent = (plural ? 'Nosotros ' : 'Tú ') + st.puntos['p' + (eq + 1)] + ' · ' + (plural ? 'Ellos ' : 'Rival ') + st.puntos['p' + (riv + 1)] + '  (meta ' + st.meta + ')';
     const box = $('mo-res-manos'); box.innerHTML = '';
@@ -2683,11 +2723,12 @@ function startRematch() {
   }
   function salirLocal() { SALA = null; guardar(LSO.sala, ''); resetVista(); }
 
+  window.moModoCambio = () => { $('mo-pila-label').style.display = $('mo-modo').value === 'cara_a_cara' ? '' : 'none'; };
   window.moCrear = async () => {
     const nombre = nombreValido(); if (!nombre) return;
     const b = $('mo-btn-crear'); b.disabled = true;
     try {
-      const r = await rpc('dom_crear', { p_token: TOKEN, p_nombre: nombre, p_modo: $('mo-modo').value, p_meta: +$('mo-meta').value, p_pase: $('mo-pase').checked, p_capicua: $('mo-capicua').checked });
+      const r = await rpc('dom_crear', { p_token: TOKEN, p_nombre: nombre, p_modo: $('mo-modo').value, p_meta: +$('mo-meta').value, p_pase: $('mo-pase').checked, p_capicua: $('mo-capicua').checked, p_pila: $('mo-modo').value === 'cara_a_cara' && $('mo-con-pila').checked });
       if (!r.ok) return aviso(msgErr(r));
       entrar(r.codigo);
     } finally { b.disabled = false; }
