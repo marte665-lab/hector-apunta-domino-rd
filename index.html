@@ -2279,7 +2279,7 @@ function startRematch() {
   const SONIDOS = {};
   function sonar(nombre) {
     if (typeof state !== 'undefined' && state && state.soundEnabled === false) return;
-    const VOL = { 'ficha-click': 0.45, 'aviso-bips': 0.6, 'pila-fichas-caen': 0.7, 'ganador': 0.85, 'celebracion': 0.8 };   // las que suenan seguido, más bajas
+    const VOL = { 'ficha-click': 0.45, 'aviso-turno': 0.6, 'pila-fichas-caen': 0.7, 'ganador': 0.85, 'celebracion': 0.8 };   // las que suenan seguido, más bajas
     try { const a = SONIDOS[nombre] || (SONIDOS[nombre] = new Audio('sounds/' + nombre + '.mp3')); a.volume = VOL[nombre] || 0.6; a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
   }
   function golpe() {
@@ -2584,7 +2584,7 @@ function startRematch() {
     }
     if (ultLen >= 0 && st.tablero.length > ultLen) golpe();
     ultLen = st.tablero.length;
-    if (miTurno && !ultMiTurno) { try { if (navigator.vibrate) navigator.vibrate(150); } catch (e) {} sonar('aviso-bips'); }
+    if (miTurno && !ultMiTurno) { try { if (navigator.vibrate) navigator.vibrate(150); } catch (e) {} sonar('aviso-turno'); }
     ultMiTurno = miTurno;
 
     // pila (solo cara a cara con pila): la pila es pública en cantidad, nunca en fichas
