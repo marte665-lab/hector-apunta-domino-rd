@@ -347,13 +347,13 @@
             <!-- Selector de Modo (2 vs 4 Personas) -->
             <div class="flex items-center bg-slate-900/80 p-1.5 rounded-xl border border-white/10 w-full sm:w-auto">
                 <button id="mode-4" onclick="setGameMode(4)" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition bg-amber-500 text-slate-950 shadow">
-                    👥 Parejas (4)
+                    👥 Callejero (4)
                 </button>
                 <button id="mode-3" onclick="setGameMode(3)" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition text-slate-300 hover:text-white">
-                    🎯 Cada uno (3)
+                    🎯 Todo contra todo (3)
                 </button>
                 <button id="mode-2" onclick="setGameMode(2)" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition text-slate-300 hover:text-white">
-                    👤 Mano a Mano (2)
+                    👤 Frente (2)
                 </button>
             </div>
 
@@ -1427,7 +1427,7 @@
             applyMode(state.modes[m]);
             saveState();
             renderAll();
-            showToast(m === 4 ? '👥 Modo Parejas (4 Jugadores)' : m === 3 ? '🎯 Cada uno por su lado (3 Jugadores)' : '👤 Modo Mano a Mano (2 Jugadores)');
+            showToast(m === 4 ? '👥 Modo Callejero (4 Jugadores)' : m === 3 ? '🎯 Todo contra todo (3 Jugadores)' : '👤 Modo Frente (2 Jugadores)');
         }
 
         function updateNames() {
