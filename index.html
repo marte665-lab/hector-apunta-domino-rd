@@ -349,8 +349,8 @@
                 <button id="mode-4" onclick="setGameMode(4)" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition bg-amber-500 text-slate-950 shadow">
                     👥 Callejero (4)
                 </button>
-                <button id="mode-3" onclick="setGameMode(3)" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition text-slate-300 hover:text-white">
-                    🎯 Todo contra todo (3)
+                <button id="mode-5" onclick="setGameMode(5)" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition text-slate-300 hover:text-white">
+                    🎯 Todo contra todo (4)
                 </button>
                 <button id="mode-2" onclick="setGameMode(2)" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition text-slate-300 hover:text-white">
                     👤 Frente (2)
@@ -474,7 +474,7 @@
             </div>
 
         
-<div id="card-team-c" class="col-span-2 glass-card rounded-3xl p-2.5 sm:p-6 flex flex-col justify-between relative overflow-hidden border-2 border-emerald-500/40 shadow-2xl">
+<div id="card-team-c" class="glass-card rounded-3xl p-2.5 sm:p-6 flex flex-col justify-between relative overflow-hidden border-2 border-emerald-500/40 shadow-2xl">
                 <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-600 via-white to-emerald-600"></div>
                 
                 <div>
@@ -509,6 +509,47 @@
                         <span>+30</span>
                     </button>
                     <button onclick="openScorePad('C')" class="tone-btn sm:col-span-7 py-4 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 font-black text-base sm:text-lg shadow-lg border border-emerald-300/30 flex items-center justify-center gap-2 active:scale-95 transition">
+                        <span>➕</span>
+                        <span>Anotar Mano Exacta</span>
+                    </button>
+                </div>
+            </div>
+        
+<div id="card-team-d" class="glass-card rounded-3xl p-2.5 sm:p-6 flex flex-col justify-between relative overflow-hidden border-2 border-violet-500/40 shadow-2xl">
+                <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-violet-600 via-white to-violet-600"></div>
+                
+                <div>
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <div class="w-full">
+                            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-violet-600/40 text-violet-200 border border-violet-400/30" id="label-badge-d">Pareja 2</span>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-violet-500/20 text-violet-300 border border-violet-400/30" title="Partidas ganadas">🏆 Ganadas: <strong id="wins-d">0</strong></span>
+                                <span id="zapato-badge-d" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30" title="Partidas ganadas dejando al rival en 0">👞 Zapateras: <strong id="zapatos-d">0</strong></span>
+                            </div>
+                            <div id="names-container-d" class="flex flex-col sm:flex-row gap-2 mt-2">
+                                <input type="text" id="input-p6" list="roster-options" onchange="updateNames()" placeholder="Jugador 4" class="dynamic-title font-extrabold bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/15 rounded-xl px-3.5 py-2 w-full focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="my-4 text-center py-5 rounded-2xl bg-black/30 border border-white/10 relative">
+                        <div id="score-d" class="tone-score dynamic-score font-black tracking-tighter select-none">0</div>
+                        <div class="text-xs sm:text-sm text-slate-300 mt-2 font-medium">
+                            Faltan <span id="rem-d" class="font-bold text-amber-400">200</span> pts para ganar
+                        </div>
+                        <div class="w-4/5 mx-auto h-2.5 bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+                            <div id="bar-d" class="h-full bg-gradient-to-r from-violet-500 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botonera: Solo +30 y Anotar Mano Exacta (Bien Grandes) -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <button onclick="addPoints('D', 30, 'Pase Corrido / Capicúa (+30)')" class="tone-btn sm:col-span-5 py-4 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-lg sm:text-xl border border-amber-200 shadow-lg flex items-center justify-center gap-2 active:scale-95 transition">
+                        <span>⚡</span>
+                        <span>+30</span>
+                    </button>
+                    <button onclick="openScorePad('D')" class="tone-btn sm:col-span-7 py-4 px-4 rounded-2xl bg-violet-600 hover:bg-violet-500 font-black text-base sm:text-lg shadow-lg border border-violet-300/30 flex items-center justify-center gap-2 active:scale-95 transition">
                         <span>➕</span>
                         <span>Anotar Mano Exacta</span>
                     </button>
@@ -1120,12 +1161,15 @@
             scoreA: 0,
             scoreB: 0,
             scoreC: 0,
+            scoreD: 0,
             winsA: 0,
             winsB: 0,
             winsC: 0,
+            winsD: 0,
             zapatosA: 0,
             zapatosB: 0,
             zapatosC: 0,
+            zapatosD: 0,
             starterIndex: 0,
             soundEnabled: true,
             keepScreenOn: false,
@@ -1134,7 +1178,8 @@
                 p2: 'Jugador 2',
                 p3: 'Jugador 3',
                 p4: 'Jugador 4',
-                p5: 'Jugador 5'
+                p5: 'Jugador 5',
+                p6: 'Jugador 6'
             },
             history: [],
             roster: [],
@@ -1154,7 +1199,7 @@
         };
 
         // Lo que se guarda aparte para cada modo (2, 3 y 4): marcador, nombres, historial y estadísticas
-        const MODE_FIELDS = ['targetScore', 'scoreA', 'scoreB', 'scoreC', 'winsA', 'winsB', 'winsC', 'zapatosA', 'zapatosB', 'zapatosC',
+        const MODE_FIELDS = ['targetScore', 'scoreA', 'scoreB', 'scoreC', 'scoreD', 'winsA', 'winsB', 'winsC', 'winsD', 'zapatosA', 'zapatosB', 'zapatosC', 'zapatosD',
                              'starterIndex', 'players', 'history', 'stats', 'gameOver', 'preWin'];
         function snapOf(o) {
             const r = {};
@@ -1164,9 +1209,12 @@
         function applyMode(snap) {
             const d = JSON.parse(JSON.stringify(defaultState));
             MODE_FIELDS.forEach(k => { state[k] = JSON.parse(JSON.stringify(snap && snap[k] !== undefined ? snap[k] : d[k])); });
+            if (state.mode === 5 && !(snap && snap.players)) {
+                state.players = Object.assign({}, d.players, { p1: 'Jugador 1', p3: 'Jugador 2', p5: 'Jugador 3', p6: 'Jugador 4' });
+            }
         }
-        function numSeats() { return state.mode === 4 ? 4 : state.mode === 3 ? 3 : 2; }
-        function activeTeams() { return state.mode === 3 ? ['A', 'B', 'C'] : ['A', 'B']; }
+        function numSeats() { return state.mode === 4 || state.mode === 5 ? 4 : 2; }
+        function activeTeams() { return state.mode === 5 ? ['A', 'B', 'C', 'D'] : ['A', 'B']; }
 
         function loadStateRaw() {
             try {
@@ -1190,15 +1238,17 @@
 
         function loadState() {
             const st = loadStateRaw();
+            if (st.mode === 3) st.mode = 5;                       // la versión de 3 jugadores pasó a ser de 4 individuales
+            if (st.modes && st.modes['3']) { st.modes['5'] = st.modes['3']; delete st.modes['3']; }
             if (!st.modes[st.mode]) st.modes[st.mode] = snapOf(st);
             if (st.resetOnOpen) clearProgress(st);
             return st;
         }
 
         function clearProgress(obj) {
-            obj.scoreA = 0; obj.scoreB = 0; obj.scoreC = 0;
-            obj.winsA = 0; obj.winsB = 0; obj.winsC = 0;
-            obj.zapatosA = 0; obj.zapatosB = 0; obj.zapatosC = 0;
+            obj.scoreA = 0; obj.scoreB = 0; obj.scoreC = 0; obj.scoreD = 0;
+            obj.winsA = 0; obj.winsB = 0; obj.winsC = 0; obj.winsD = 0;
+            obj.zapatosA = 0; obj.zapatosB = 0; obj.zapatosC = 0; obj.zapatosD = 0;
             obj.history = [];
             obj.stats = {};
             obj.gameOver = false;
@@ -1420,14 +1470,14 @@
         }
 
         function setGameMode(mode) {
-            const m = mode === 2 ? 2 : mode === 3 ? 3 : 4;
+            const m = mode === 2 ? 2 : mode === 5 ? 5 : 4;
             if (m === state.mode) return;
             state.modes[state.mode] = snapOf(state);
             state.mode = m;
             applyMode(state.modes[m]);
             saveState();
             renderAll();
-            showToast(m === 4 ? '👥 Modo Callejero (4 Jugadores)' : m === 3 ? '🎯 Todo contra todo (3 Jugadores)' : '👤 Modo Frente (2 Jugadores)');
+            showToast(m === 4 ? '👥 Modo Callejero (4 Jugadores)' : m === 5 ? '🎯 Todo contra todo (4 Jugadores)' : '👤 Modo Frente (2 Jugadores)');
         }
 
         function updateNames() {
@@ -1436,6 +1486,7 @@
             state.players.p3 = document.getElementById('input-p3').value.trim() || 'Jugador 3';
             state.players.p4 = document.getElementById('input-p4').value.trim() || 'Jugador 4';
             state.players.p5 = document.getElementById('input-p5').value.trim() || 'Jugador 5';
+            state.players.p6 = document.getElementById('input-p6').value.trim() || 'Jugador 6';
             saveState();
             renderStarter();
         }
@@ -1445,8 +1496,8 @@
                 return team === 'A' 
                     ? `${state.players.p1} & ${state.players.p2}`
                     : `${state.players.p3} & ${state.players.p4}`;
-            } else if (state.mode === 3) {
-                return team === 'A' ? state.players.p1 : team === 'B' ? state.players.p3 : state.players.p5;
+            } else if (state.mode === 5) {
+                return team === 'A' ? state.players.p1 : team === 'B' ? state.players.p3 : team === 'C' ? state.players.p5 : state.players.p6;
             } else {
                 return team === 'A' ? state.players.p1 : state.players.p3;
             }
@@ -1462,7 +1513,7 @@
         function renderStarter() {
             const list = state.mode === 4 
                 ? [state.players.p1, state.players.p3, state.players.p2, state.players.p4]
-                : state.mode === 3 ? [state.players.p1, state.players.p3, state.players.p5] : [state.players.p1, state.players.p3];
+                : state.mode === 5 ? [state.players.p1, state.players.p3, state.players.p5, state.players.p6] : [state.players.p1, state.players.p3];
             const idx = state.starterIndex % list.length;
             const el = document.getElementById('starter-name');
             if (el) el.textContent = list[idx];
@@ -1546,7 +1597,7 @@
                 const runnerUp = Math.max(...others.map(t => state['score' + t]));
                 const lastMove = state.history[0] || null;
 
-                state.preWin = { winsA: state.winsA, winsB: state.winsB, winsC: state.winsC, zapatosA: state.zapatosA, zapatosB: state.zapatosB, zapatosC: state.zapatosC, stats: JSON.parse(JSON.stringify(state.stats)) };
+                state.preWin = { winsA: state.winsA, winsB: state.winsB, winsC: state.winsC, winsD: state.winsD, zapatosA: state.zapatosA, zapatosB: state.zapatosB, zapatosC: state.zapatosC, zapatosD: state.zapatosD, stats: JSON.parse(JSON.stringify(state.stats)) };
                 state.gameOver = true;
 
                 state['wins' + winnerTeam] += 1;
@@ -1582,6 +1633,7 @@
                 return team === 'A' ? [state.players.p1, state.players.p2] : [state.players.p3, state.players.p4];
             }
             if (team === 'C') return [state.players.p5];
+            if (team === 'D') return [state.players.p6];
             return team === 'A' ? [state.players.p1] : [state.players.p3];
         }
 
@@ -1595,7 +1647,7 @@
 
         function restorePreWin() {
             const p = state.preWin;
-            ['A', 'B', 'C'].forEach(t => { state['wins' + t] = p['wins' + t] || 0; state['zapatos' + t] = p['zapatos' + t] || 0; });
+            ['A', 'B', 'C', 'D'].forEach(t => { state['wins' + t] = p['wins' + t] || 0; state['zapatos' + t] = p['zapatos' + t] || 0; });
             state.stats = p.stats;
             state.gameOver = false;
             state.preWin = null;
@@ -1609,7 +1661,7 @@ function startRematch() {
         }
 
         function requestNewGame() {
-            if (state.scoreA === 0 && state.scoreB === 0 && state.scoreC === 0 && state.history.length === 0) {
+            if (state.scoreA === 0 && state.scoreB === 0 && state.scoreC === 0 && state.scoreD === 0 && state.history.length === 0) {
                 showToast('La pizarra ya está en cero');
                 return;
             }
@@ -1623,6 +1675,7 @@ function startRematch() {
             state.scoreA = 0;
             state.scoreB = 0;
             state.scoreC = 0;
+            state.scoreD = 0;
             state.history = [];
             saveState();
             closeModal('modal-winner');
@@ -1772,7 +1825,7 @@ function startRematch() {
             renderRoster();
             const cfgReset = document.getElementById('cfg-reset-open');
             if (cfgReset) cfgReset.checked = !!state.resetOnOpen;
-            ['4', '3', '2'].forEach(m => {
+            ['4', '5', '2'].forEach(m => {
                 const b = document.getElementById('mode-' + m);
                 b.className = state.mode === +m
                     ? 'flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition bg-amber-500 text-slate-950 shadow'
@@ -1780,15 +1833,18 @@ function startRematch() {
             });
             document.getElementById('input-p2').classList.toggle('hidden', state.mode !== 4);
             document.getElementById('input-p4').classList.toggle('hidden', state.mode !== 4);
-            document.getElementById('input-p5').classList.toggle('hidden', state.mode !== 3);
-            document.getElementById('card-team-c').classList.toggle('hidden', state.mode !== 3);
+            document.getElementById('input-p5').classList.toggle('hidden', state.mode !== 5);
+            document.getElementById('input-p6').classList.toggle('hidden', state.mode !== 5);
+            document.getElementById('card-team-c').classList.toggle('hidden', state.mode !== 5);
+            document.getElementById('card-team-d').classList.toggle('hidden', state.mode !== 5);
             document.getElementById('label-badge-a').textContent = state.mode === 4 ? 'Pareja 1' : 'Jugador 1';
             document.getElementById('label-badge-b').textContent = state.mode === 4 ? 'Pareja 2' : 'Jugador 2';
             document.getElementById('label-badge-c').textContent = 'Jugador 3';
+            document.getElementById('label-badge-d').textContent = 'Jugador 4';
 
-            ['1', '2', '3', '4', '5'].forEach(k => { document.getElementById('input-p' + k).value = state.players['p' + k]; });
+            ['1', '2', '3', '4', '5', '6'].forEach(k => { document.getElementById('input-p' + k).value = state.players['p' + k]; });
 
-            ['A', 'B', 'C'].forEach(T => {
+            ['A', 'B', 'C', 'D'].forEach(T => {
                 const t = T.toLowerCase();
                 const pts = state['score' + T];
                 document.getElementById('score-' + t).textContent = pts;
@@ -1816,6 +1872,7 @@ function startRematch() {
 
         // Un color fijo por equipo: el mismo en la tarjeta, en el filtro y en cada mano del historial
         const TEAM_COLORS = {
+            D: { badge: 'bg-violet-600/30 text-violet-200 border-violet-400/30', dot: 'bg-violet-500', stripe: 'border-violet-500', chip: 'bg-violet-600 text-white border-violet-300' },
             A: { badge: 'bg-blue-600/30 text-blue-200 border-blue-400/30', dot: 'bg-blue-500', stripe: 'border-blue-500', chip: 'bg-blue-600 text-white border-blue-300' },
             B: { badge: 'bg-red-600/30 text-red-200 border-red-400/30', dot: 'bg-red-500', stripe: 'border-red-500', chip: 'bg-red-600 text-white border-red-300' },
             C: { badge: 'bg-emerald-600/30 text-emerald-200 border-emerald-400/30', dot: 'bg-emerald-500', stripe: 'border-emerald-500', chip: 'bg-emerald-600 text-white border-emerald-300' }
