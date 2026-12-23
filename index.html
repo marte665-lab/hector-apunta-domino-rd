@@ -1814,6 +1814,12 @@ function startRematch() {
             applyAppearance();
         }
 
+        // Un color fijo por equipo: el mismo en la tarjeta, en el filtro y en cada mano del historial
+        const TEAM_COLORS = {
+            A: { badge: 'bg-blue-600/30 text-blue-200 border-blue-400/30', dot: 'bg-blue-500', stripe: 'border-blue-500', chip: 'bg-blue-600 text-white border-blue-300' },
+            B: { badge: 'bg-red-600/30 text-red-200 border-red-400/30', dot: 'bg-red-500', stripe: 'border-red-500', chip: 'bg-red-600 text-white border-red-300' },
+            C: { badge: 'bg-emerald-600/30 text-emerald-200 border-emerald-400/30', dot: 'bg-emerald-500', stripe: 'border-emerald-500', chip: 'bg-emerald-600 text-white border-emerald-300' }
+        };
         let historyFilter = 'ALL';
         function setHistoryFilter(f) { historyFilter = f; renderHistory(); }
 
@@ -1834,7 +1840,12 @@ function startRematch() {
             if (historyFilter !== 'ALL' && !teams.includes(historyFilter)) historyFilter = 'ALL';
             const chip = (f, txt, manos, pts) => {
                 const on = historyFilter === f;
-                return `<button onclick="setHistoryFilter('${f}')" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition ${on ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-800 text-slate-200 border-white/15 hover:bg-slate-700'}">${escapeHTML(txt)} · ${manos} ${manos === 1 ? 'mano' : 'manos'} · ${pts} pts</button>`;
+                const col = TEAM_COLORS[f];
+                const estilo = on
+                    ? (col ? col.chip : 'bg-amber-500 text-slate-950 border-amber-300')
+                    : 'bg-slate-800 text-slate-200 border-white/15 hover:bg-slate-700';
+                const punto = col ? `<span class="inline-block w-2.5 h-2.5 rounded-full ${col.dot} mr-1 align-middle"></span>` : '';
+                return `<button onclick="setHistoryFilter('${f}')" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition ${estilo}">${punto}${escapeHTML(txt)} · ${manos} ${manos === 1 ? 'mano' : 'manos'} · ${pts} pts</button>`;
             };
             const filtros = `<div class="flex flex-wrap gap-1.5 mb-2">`
                 + chip('ALL', 'Todas', state.history.length, teams.reduce((a, t) => a + state['score' + t], 0))
@@ -1849,18 +1860,18 @@ function startRematch() {
                 .filter(x => historyFilter === 'ALL' || x.item.team === historyFilter);
 
             listEl.innerHTML = filtros + (filas.length ? filas.map(({ item, handNumber }) => {
-                const badgeColor = item.team === 'A' ? 'bg-blue-600/30 text-blue-200 border-blue-400/30' : item.team === 'B' ? 'bg-red-600/30 text-red-200 border-red-400/30' : 'bg-emerald-600/30 text-emerald-200 border-emerald-400/30';
+                const col = TEAM_COLORS[item.team] || TEAM_COLORS.A;
                 return `
-                    <div class="flex items-center justify-between bg-black/30 px-3 py-2 rounded-xl border border-white/10">
+                    <div class="flex items-center justify-between bg-black/30 px-3 py-2 rounded-xl border border-white/10 border-l-4 ${col.stripe}">
                         <div class="flex items-center gap-2 truncate">
                             <span class="text-slate-400 font-mono text-xs">#${handNumber}</span>
-                            <span class="px-2 py-0.5 rounded text-xs font-bold border ${badgeColor} truncate max-w-[140px] sm:max-w-xs">${escapeHTML(item.teamName)}</span>
+                            <span class="px-2 py-0.5 rounded text-xs font-bold border ${col.badge} truncate max-w-[140px] sm:max-w-xs">${escapeHTML(item.teamName)}</span>
                             <span class="text-slate-300 text-xs truncate">${escapeHTML(item.note)}</span>
                         </div>
                         <div class="flex items-center gap-2 flex-shrink-0">
                             <span class="font-black text-amber-400">+${item.points}</span>
                             <span class="text-[11px] text-slate-500">${item.time}</span>
-                            <button onclick="deleteHand(${item.id})" title="Borrar esta mano" aria-label="Borrar esta mano" class="px-2 py-1 rounded-lg bg-rose-600/30 hover:bg-rose-600/50 border border-rose-400/30 text-sm active:scale-95 transition">🗑️</button>
+                            <button onclick="deleteHand(${item.id})" title="Quitar esta jugada" aria-label="Quitar esta jugada" class="px-2.5 py-1 rounded-lg bg-rose-600/30 hover:bg-rose-600/50 border border-rose-400/30 text-xs font-extrabold text-rose-100 active:scale-95 transition whitespace-nowrap">✖ Quitar jugada</button>
                         </div>
                     </div>
                 `;
