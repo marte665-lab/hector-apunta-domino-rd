@@ -255,6 +255,22 @@
   #mesa-online .mo-res-manos div { background: rgba(255,255,255,.06); border-radius: 8px; padding: 6px 10px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   #mesa-online .mo-espera { margin: auto; text-align: center; }
 </style>
+<style id="modo-cuatro-css">
+  /* Todos contra todo (4 jugadores): las cuatro puntuaciones caben en una sola pantalla del celular, sin desplazarse */
+  body.modo-cuatro { overflow: hidden; }
+  body.modo-cuatro #app-root { display: flex !important; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0 !important; padding-top: 6px !important; padding-bottom: 6px !important; overflow: hidden; }
+  body.modo-cuatro header { display: none !important; }
+  body.modo-cuatro main { flex: 1 1 0 !important; min-height: 0; display: grid !important; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px !important; margin-bottom: 6px !important; }
+  body.modo-cuatro main > div[id^="card-team-"] { min-height: 0; overflow: hidden; padding: 6px 8px !important; display: flex; flex-direction: column; justify-content: space-between; gap: 2px; }
+  body.modo-cuatro main > div[id^="card-team-"] .my-4 { margin: 2px 0 !important; padding: 4px 6px !important; }
+  body.modo-cuatro main .tone-score { font-size: clamp(2.2rem, 9vh, 4.5rem) !important; line-height: 1 !important; }
+  body.modo-cuatro main > div[id^="card-team-"] button { padding-top: 6px !important; padding-bottom: 6px !important; }
+  body.modo-cuatro main > div[id^="card-team-"] input.dynamic-title { padding: 3px 8px !important; font-size: .85rem !important; }
+  body.modo-cuatro main > div[id^="card-team-"] .mt-2 { margin-top: 2px !important; }
+  body.modo-cuatro main > div[id^="card-team-"] .mb-3 { margin-bottom: 2px !important; }
+  body.modo-cuatro section { padding: 6px 8px !important; margin-bottom: 4px !important; }
+  body.modo-cuatro footer { padding: 6px 8px !important; }
+</style>
 </head>
 <body class="theme-colmado text-white selection:bg-amber-500 selection:text-slate-900">
 
@@ -1905,6 +1921,7 @@ function startRematch() {
                 }
             });
 
+            document.body.classList.toggle('modo-cuatro', state.mode === 5);
             renderStarter();
             renderHistory();
             updateSoundUI();
