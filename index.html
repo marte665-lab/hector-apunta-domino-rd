@@ -1814,6 +1814,9 @@ function startRematch() {
             applyAppearance();
         }
 
+        let historyFilter = 'ALL';
+        function setHistoryFilter(f) { historyFilter = f; renderHistory(); }
+
         function renderHistory() {
             const listEl = document.getElementById('history-list');
             const countEl = document.getElementById('hand-count');
@@ -1827,8 +1830,25 @@ function startRematch() {
                 return;
             }
 
-            listEl.innerHTML = state.history.map((item, index) => {
-                const handNumber = state.history.length - index;
+            const teams = activeTeams();
+            if (historyFilter !== 'ALL' && !teams.includes(historyFilter)) historyFilter = 'ALL';
+            const chip = (f, txt, manos, pts) => {
+                const on = historyFilter === f;
+                return `<button onclick="setHistoryFilter('${f}')" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition ${on ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-800 text-slate-200 border-white/15 hover:bg-slate-700'}">${escapeHTML(txt)} · ${manos} ${manos === 1 ? 'mano' : 'manos'} · ${pts} pts</button>`;
+            };
+            const filtros = `<div class="flex flex-wrap gap-1.5 mb-2">`
+                + chip('ALL', 'Todas', state.history.length, teams.reduce((a, t) => a + state['score' + t], 0))
+                + teams.map(t => {
+                    const mias = state.history.filter(h => h.team === t);
+                    return chip(t, getTeamDisplayName(t), mias.length, mias.reduce((a, h) => a + h.points, 0));
+                }).join('')
+                + `</div>`;
+
+            const filas = state.history
+                .map((item, index) => ({ item, handNumber: state.history.length - index }))
+                .filter(x => historyFilter === 'ALL' || x.item.team === historyFilter);
+
+            listEl.innerHTML = filtros + (filas.length ? filas.map(({ item, handNumber }) => {
                 const badgeColor = item.team === 'A' ? 'bg-blue-600/30 text-blue-200 border-blue-400/30' : item.team === 'B' ? 'bg-red-600/30 text-red-200 border-red-400/30' : 'bg-emerald-600/30 text-emerald-200 border-emerald-400/30';
                 return `
                     <div class="flex items-center justify-between bg-black/30 px-3 py-2 rounded-xl border border-white/10">
@@ -1840,10 +1860,29 @@ function startRematch() {
                         <div class="flex items-center gap-2 flex-shrink-0">
                             <span class="font-black text-amber-400">+${item.points}</span>
                             <span class="text-[11px] text-slate-500">${item.time}</span>
+                            <button onclick="deleteHand(${item.id})" title="Borrar esta mano" aria-label="Borrar esta mano" class="px-2 py-1 rounded-lg bg-rose-600/30 hover:bg-rose-600/50 border border-rose-400/30 text-sm active:scale-95 transition">🗑️</button>
                         </div>
                     </div>
                 `;
-            }).join('');
+            }).join('') : `<div class="text-slate-400 text-center py-3 italic">Ninguna mano de este jugador todavía.</div>`);
+        }
+
+        // Borra una mano cualquiera del historial y recalcula todos los marcadores desde las manos que quedan
+        function deleteHand(id) {
+            const h = state.history.find(x => x.id === id);
+            if (!h) return;
+            if (!confirm(`¿Borrar la mano de ${h.teamName} (+${h.points} pts)?\nLos marcadores se recalculan.`)) return;
+            state.history = state.history.filter(x => x.id !== id);
+            activeTeams().forEach(t => {
+                state['score' + t] = state.history.filter(x => x.team === t).reduce((a, x) => a + x.points, 0);
+            });
+            const seats = numSeats();
+            state.starterIndex = (state.starterIndex - 1 + seats) % seats;
+            const alguienGano = activeTeams().some(t => state['score' + t] >= state.targetScore);
+            if (state.gameOver && !alguienGano && state.preWin) restorePreWin();
+            saveState();
+            renderAll();
+            showToast('🗑️ Mano borrada. Marcadores recalculados');
         }
 
         function addRosterPlayer() {
