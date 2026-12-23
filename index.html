@@ -264,9 +264,37 @@
     <!-- Contenedor de Confeti de Victoria -->
     <div id="confetti-layer" class="fixed inset-0 pointer-events-none z-40 hidden overflow-hidden"></div>
 
-    <!-- Contenedor Principal -->
-    <div id="app-root" class="max-w-6xl mx-auto px-3 sm:px-6 py-4 flex flex-col min-h-screen justify-between">
+    <!-- PANTALLA DE INICIO: tres opciones grandes -->
+    <section id="pantalla-inicio" class="max-w-md mx-auto px-4 min-h-screen flex flex-col justify-center gap-4 py-8">
+        <div class="text-center mb-2">
+            <div class="text-5xl mb-2">🁣</div>
+            <h1 class="text-3xl font-black tracking-tight">Héctor Apunta Dominó RD</h1>
+            <p class="text-sm opacity-80 mt-1">Anota en el colmado o juega en línea</p>
+        </div>
+
+        <button onclick="irPizarra()" class="w-full text-left px-5 py-6 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xl border border-amber-200 active:scale-[.98] transition">
+            <span class="block text-2xl font-black">📝 Pizarra de apuntes</span>
+            <span class="block text-sm font-semibold opacity-80 mt-1">Anota las manos en el colmado</span>
+        </button>
+
+        <button onclick="mesaAbrir()" class="w-full text-left px-5 py-6 rounded-2xl bg-red-700 hover:bg-red-600 text-white shadow-xl border border-red-300/30 active:scale-[.98] transition">
+            <span class="block text-2xl font-black">🎲 Jugar dominó online</span>
+            <span class="block text-sm font-semibold opacity-85 mt-1">Crea una mesa o entra con un código</span>
+        </button>
+
+        <button onclick="openModal('modal-cultura')" class="w-full text-left px-5 py-5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-white shadow-lg border border-white/15 active:scale-[.98] transition">
+            <span class="block text-xl font-extrabold">📖 Reglas e historia</span>
+            <span class="block text-sm font-semibold opacity-75 mt-1">Reglas de la calle y el diccionario</span>
+        </button>
+    </section>
+
+    <!-- Contenedor Principal: la pizarra (solo se muestra en #pizarra) -->
+    <div id="app-root" class="hidden max-w-6xl mx-auto px-3 sm:px-6 py-4 flex flex-col min-h-screen justify-between">
         
+        <div class="mb-3">
+            <button onclick="irInicio()" class="px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 font-extrabold text-sm border border-white/15 active:scale-95 transition">🏠 Inicio</button>
+        </div>
+
         <div class="mb-3">
             <button onclick="openModal('modal-cultura')" class="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-blue-800 to-red-700 hover:from-blue-700 hover:to-red-600 font-extrabold text-sm shadow-lg border border-white/20 flex items-center justify-center gap-2 transition active:scale-95">
                     <span>📖</span>
@@ -1271,6 +1299,20 @@
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             } catch (e) {}
         }
+
+        // ===================== PANTALLAS: inicio / pizarra (la mesa en línea va aparte, con #mesa) =====================
+        function pantallaSync() {
+            const enPizarra = location.hash === '#pizarra';
+            document.getElementById('pantalla-inicio').classList.toggle('hidden', enPizarra);
+            document.getElementById('app-root').classList.toggle('hidden', !enPizarra);
+            window.scrollTo(0, 0);
+        }
+        window.pantallaSync = pantallaSync;
+        window.irPizarra = () => { if (location.hash !== '#pizarra') history.pushState(null, '', location.pathname + location.search + '#pizarra'); pantallaSync(); };
+        window.irInicio = () => { history.replaceState(null, '', location.pathname + location.search); pantallaSync(); };
+        window.addEventListener('popstate', pantallaSync);
+        window.addEventListener('hashchange', pantallaSync);
+        pantallaSync();
 
         // =====================================================================
         // PANTALLA SIEMPRE ENCENDIDA (SCREEN WAKE LOCK API)
@@ -2398,7 +2440,7 @@ function startRematch() {
   window.mesaAbrir = () => { if (!HASH_MESA.test(location.hash)) { empujado = true; location.hash = 'mesa'; } sync(); };
   window.mesaCerrar = () => {
     if (empujado && HASH_MESA.test(location.hash)) { empujado = false; history.back(); }
-    else { history.replaceState(null, '', location.pathname + location.search); sync(); }
+    else { history.replaceState(null, '', location.pathname + location.search); sync(); if (window.pantallaSync) window.pantallaSync(); }
   };
   window.addEventListener('hashchange', sync);
   window.moModal = (id, abrir) => { $(id).classList.toggle('abierto', !!abrir); if (id === 'mo-lobby' && abrir) lobbyRender(); };
