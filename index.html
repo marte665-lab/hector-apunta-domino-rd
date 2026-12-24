@@ -393,6 +393,9 @@
                 <button id="mode-4" onclick="setGameMode(4)" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition bg-amber-500 text-slate-950 shadow">
                     👥 Callejero (4)
                 </button>
+                <button id="mode-3" onclick="setGameMode(3)" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition text-slate-300 hover:text-white">
+                    🔺 Tres jugadores (3)
+                </button>
                 <button id="mode-5" onclick="setGameMode(5)" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition text-slate-300 hover:text-white">
                     🎯 Todo contra todo (4)
                 </button>
@@ -1253,12 +1256,12 @@
         function applyMode(snap) {
             const d = JSON.parse(JSON.stringify(defaultState));
             MODE_FIELDS.forEach(k => { state[k] = JSON.parse(JSON.stringify(snap && snap[k] !== undefined ? snap[k] : d[k])); });
-            if (state.mode === 5 && !(snap && snap.players)) {
+            if ((state.mode === 3 || state.mode === 5) && !(snap && snap.players)) {
                 state.players = Object.assign({}, d.players, { p1: 'Jugador 1', p3: 'Jugador 2', p5: 'Jugador 3', p6: 'Jugador 4' });
             }
         }
-        function numSeats() { return state.mode === 4 || state.mode === 5 ? 4 : 2; }
-        function activeTeams() { return state.mode === 5 ? ['A', 'B', 'C', 'D'] : ['A', 'B']; }
+        function numSeats() { return state.mode === 4 || state.mode === 5 ? 4 : state.mode === 3 ? 3 : 2; }
+        function activeTeams() { return state.mode === 5 ? ['A', 'B', 'C', 'D'] : state.mode === 3 ? ['A', 'B', 'C'] : ['A', 'B']; }
 
         function loadStateRaw() {
             try {
@@ -1282,8 +1285,6 @@
 
         function loadState() {
             const st = loadStateRaw();
-            if (st.mode === 3) st.mode = 5;                       // la versión de 3 jugadores pasó a ser de 4 individuales
-            if (st.modes && st.modes['3']) { st.modes['5'] = st.modes['3']; delete st.modes['3']; }
             if (!st.modes[st.mode]) st.modes[st.mode] = snapOf(st);
             if (st.resetOnOpen) clearProgress(st);
             return st;
@@ -1528,14 +1529,14 @@
         }
 
         function setGameMode(mode) {
-            const m = mode === 2 ? 2 : mode === 5 ? 5 : 4;
+            const m = mode === 2 ? 2 : mode === 3 ? 3 : mode === 5 ? 5 : 4;
             if (m === state.mode) return;
             state.modes[state.mode] = snapOf(state);
             state.mode = m;
             applyMode(state.modes[m]);
             saveState();
             renderAll();
-            showToast(m === 4 ? '👥 Modo Callejero (4 Jugadores)' : m === 5 ? '🎯 Todo contra todo (4 Jugadores)' : '👤 Modo Frente (2 Jugadores)');
+            showToast(m === 4 ? '👥 Modo Callejero (4 Jugadores)' : m === 3 ? '🔺 Tres jugadores (3)' : m === 5 ? '🎯 Todo contra todo (4 Jugadores)' : '👤 Modo Frente (2 Jugadores)');
         }
 
         function updateNames() {
@@ -1554,7 +1555,7 @@
                 return team === 'A' 
                     ? `${state.players.p1} & ${state.players.p2}`
                     : `${state.players.p3} & ${state.players.p4}`;
-            } else if (state.mode === 5) {
+            } else if (state.mode === 3 || state.mode === 5) {
                 return team === 'A' ? state.players.p1 : team === 'B' ? state.players.p3 : team === 'C' ? state.players.p5 : state.players.p6;
             } else {
                 return team === 'A' ? state.players.p1 : state.players.p3;
@@ -1571,7 +1572,7 @@
         function renderStarter() {
             const list = state.mode === 4 
                 ? [state.players.p1, state.players.p3, state.players.p2, state.players.p4]
-                : state.mode === 5 ? [state.players.p1, state.players.p3, state.players.p5, state.players.p6] : [state.players.p1, state.players.p3];
+                : state.mode === 5 ? [state.players.p1, state.players.p3, state.players.p5, state.players.p6] : state.mode === 3 ? [state.players.p1, state.players.p3, state.players.p5] : [state.players.p1, state.players.p3];
             const idx = state.starterIndex % list.length;
             const el = document.getElementById('starter-name');
             if (el) el.textContent = list[idx];
@@ -1883,7 +1884,7 @@ function startRematch() {
             renderRoster();
             const cfgReset = document.getElementById('cfg-reset-open');
             if (cfgReset) cfgReset.checked = !!state.resetOnOpen;
-            ['4', '5', '2'].forEach(m => {
+            ['4', '3', '5', '2'].forEach(m => {
                 const b = document.getElementById('mode-' + m);
                 b.className = state.mode === +m
                     ? 'flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition bg-amber-500 text-slate-950 shadow'
@@ -1891,9 +1892,10 @@ function startRematch() {
             });
             document.getElementById('input-p2').classList.toggle('hidden', state.mode !== 4);
             document.getElementById('input-p4').classList.toggle('hidden', state.mode !== 4);
-            document.getElementById('input-p5').classList.toggle('hidden', state.mode !== 5);
+            document.getElementById('input-p5').classList.toggle('hidden', state.mode !== 3 && state.mode !== 5);
             document.getElementById('input-p6').classList.toggle('hidden', state.mode !== 5);
-            document.getElementById('card-team-c').classList.toggle('hidden', state.mode !== 5);
+            document.getElementById('card-team-c').classList.toggle('hidden', state.mode !== 3 && state.mode !== 5);
+            document.getElementById('card-team-c').classList.toggle('col-span-2', state.mode === 3);
             document.getElementById('card-team-d').classList.toggle('hidden', state.mode !== 5);
             document.getElementById('label-badge-a').textContent = state.mode === 4 ? 'Pareja 1' : 'Jugador 1';
             document.getElementById('label-badge-b').textContent = state.mode === 4 ? 'Pareja 2' : 'Jugador 2';
