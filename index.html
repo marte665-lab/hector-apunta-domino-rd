@@ -271,6 +271,49 @@
   body.modo-cuatro section { padding: 6px 8px !important; margin-bottom: 4px !important; }
   body.modo-cuatro footer { padding: 6px 8px !important; }
 </style>
+<style id="ficha-css">
+  /* Botones estilo ficha de dominó: relieve, sombra y movimiento */
+  .ficha { position: relative; overflow: hidden; isolation: isolate; border-radius: 14px; border: 1px solid rgba(255,255,255,.14);
+    box-shadow: inset 0 -5px 0 var(--edge, #0F1F33), 0 8px 16px rgba(0,0,0,.38);
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease; -webkit-tap-highlight-color: transparent; }
+  .ficha::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.28) 50%, transparent 60%);
+    transform: translateX(-120%); transition: transform .6s ease; }
+  .ficha:hover { transform: translateY(-2px); filter: brightness(1.08);
+    box-shadow: inset 0 -5px 0 var(--edge, #0F1F33), 0 14px 24px rgba(0,0,0,.45); }
+  .ficha:hover::before { transform: translateX(120%); }
+  .ficha:active { transform: translateY(3px) scale(.98);
+    box-shadow: inset 0 -2px 0 var(--edge, #0F1F33), 0 3px 6px rgba(0,0,0,.35); }
+  .ficha:focus-visible { outline: 2px solid #F5C451; outline-offset: 3px; }
+  .ficha-azul { background: #1F3A5F; color: #F5F1E6; --edge: #0A1A2E; }
+  .ficha-verde { background: #2E7D4F; color: #F5F1E6; --edge: #173F28; }
+  .ficha-rojo { background: #B3261E; color: #F5F1E6; --edge: #5E120E; }
+  .ficha-crema { background: #F5F1E6; color: #1F3A5F; --edge: #CFC5AA; border-color: rgba(31,58,95,.25); }
+  .ficha-pips::after { content: ""; position: absolute; right: 18px; top: 50%; width: 36px; height: 10px; transform: translateY(-50%);
+    background: radial-gradient(circle, currentColor 3px, transparent 3.6px) 0 0 / 12px 10px repeat-x; opacity: .85; pointer-events: none; }
+  .ficha-pips { padding-right: 70px !important; }
+  @media (prefers-reduced-motion: reduce) { .ficha, .ficha::before { transition: none; } .ficha:hover { transform: none; } }
+  /* Botonera de anotar: más pequeña, lado a lado (+30 y Anotar) */
+  main > div[id^="card-team-"] > div.grid { grid-template-columns: 5fr 7fr !important; gap: 6px !important; }
+  main .tone-btn { padding: .5rem .4rem !important; font-size: .85rem !important; border-radius: 12px !important; line-height: 1.15 !important; }
+  main .tone-btn > span:first-child { font-size: .95rem; }
+  /* Todos contra todo: cuatro tarjetas con puntos y botones visibles en la pantalla */
+  body.modo-cuatro main > div[id^="card-team-"] [title^="Partidas ganadas"],
+  body.modo-cuatro main > div[id^="card-team-"] [id^="zapato-badge-"] { display: none !important; }
+  body.modo-cuatro main .tone-score ~ div { display: none !important; }
+  body.modo-cuatro main > div[id^="card-team-"] { justify-content: flex-start !important; gap: 6px; }
+  body.modo-cuatro main > div[id^="card-team-"] .my-4 { margin: 0 !important; padding: 4px 6px !important; }
+  body.modo-cuatro main > div[id^="card-team-"] .tone-btn { padding: .35rem .3rem !important; font-size: .78rem !important; }
+  body.modo-cuatro main > div[id^="card-team-"] .tone-btn > span:first-child { display: none; }
+  body.modo-cuatro button[id^="mode-"] { padding: .35rem .2rem !important; font-size: .72rem !important; line-height: 1.15 !important; }
+  body.modo-cuatro #btn-wakelock { padding: .3rem .5rem !important; font-size: .72rem !important; }
+  body.modo-cuatro footer { flex: 0 0 auto; padding: 6px 8px !important; }
+  body.modo-cuatro footer h2 { display: none !important; }
+  body.modo-cuatro footer > div:first-child { margin-bottom: 0 !important; justify-content: center; }
+  body.modo-cuatro footer > div.grid { display: none !important; }
+  body.modo-cuatro #history-list { display: none !important; }
+  body.modo-cuatro footer button { padding: .35rem .5rem !important; font-size: .75rem !important; }
+</style>
 </head>
 <body class="theme-colmado text-white selection:bg-amber-500 selection:text-slate-900">
 
@@ -288,17 +331,17 @@
             <p class="text-sm opacity-80 mt-1">Anota en el colmado o juega en línea</p>
         </div>
 
-        <button onclick="irPizarra()" class="w-full text-left px-5 py-6 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xl border border-amber-200 active:scale-[.98] transition">
+        <button onclick="irPizarra()" class="ficha ficha-azul w-full text-left px-5 py-6 rounded-2xl">
             <span class="block text-2xl font-black">📝 Pizarra de apuntes</span>
             <span class="block text-sm font-semibold opacity-80 mt-1">Anota las manos en el colmado</span>
         </button>
 
-        <button onclick="mesaAbrir()" class="w-full text-left px-5 py-6 rounded-2xl bg-red-700 hover:bg-red-600 text-white shadow-xl border border-red-300/30 active:scale-[.98] transition">
+        <button onclick="mesaAbrir()" class="ficha ficha-verde ficha-pips w-full text-left px-5 py-6 rounded-2xl">
             <span class="block text-2xl font-black">🎲 Jugar dominó online</span>
             <span class="block text-sm font-semibold opacity-85 mt-1">Crea una mesa o entra con un código</span>
         </button>
 
-        <button onclick="openModal('modal-cultura')" class="w-full text-left px-5 py-5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-white shadow-lg border border-white/15 active:scale-[.98] transition">
+        <button onclick="openModal('modal-cultura')" class="ficha ficha-crema w-full text-left px-5 py-5 rounded-2xl">
             <span class="block text-xl font-extrabold">📖 Reglas e historia</span>
             <span class="block text-sm font-semibold opacity-75 mt-1">Reglas de la calle y el diccionario</span>
         </button>
@@ -667,17 +710,17 @@
             </div>
 
             <div class="grid grid-cols-3 gap-2">
-                <button onclick="padPress('1')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">1</button>
-                <button onclick="padPress('2')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">2</button>
-                <button onclick="padPress('3')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">3</button>
-                <button onclick="padPress('4')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">4</button>
-                <button onclick="padPress('5')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">5</button>
-                <button onclick="padPress('6')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">6</button>
-                <button onclick="padPress('7')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">7</button>
-                <button onclick="padPress('8')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">8</button>
-                <button onclick="padPress('9')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">9</button>
+                <button onclick="padPress('1')" class="ficha ficha-crema py-4 font-black text-2xl">1</button>
+                <button onclick="padPress('2')" class="ficha ficha-crema py-4 font-black text-2xl">2</button>
+                <button onclick="padPress('3')" class="ficha ficha-crema py-4 font-black text-2xl">3</button>
+                <button onclick="padPress('4')" class="ficha ficha-crema py-4 font-black text-2xl">4</button>
+                <button onclick="padPress('5')" class="ficha ficha-crema py-4 font-black text-2xl">5</button>
+                <button onclick="padPress('6')" class="ficha ficha-crema py-4 font-black text-2xl">6</button>
+                <button onclick="padPress('7')" class="ficha ficha-crema py-4 font-black text-2xl">7</button>
+                <button onclick="padPress('8')" class="ficha ficha-crema py-4 font-black text-2xl">8</button>
+                <button onclick="padPress('9')" class="ficha ficha-crema py-4 font-black text-2xl">9</button>
                 <button onclick="padClear()" class="py-4 rounded-xl bg-rose-900/70 hover:bg-rose-800 font-extrabold text-sm text-rose-200 active:scale-95">Borrar</button>
-                <button onclick="padPress('0')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">0</button>
+                <button onclick="padPress('0')" class="ficha ficha-crema py-4 font-black text-2xl">0</button>
                 <button onclick="padSubmit()" class="py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-black text-lg text-white shadow-lg active:scale-95">OK ✓</button>
             </div>
         </div>
