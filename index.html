@@ -313,6 +313,13 @@
   body.modo-cuatro footer > div.grid { display: none !important; }
   body.modo-cuatro #history-list { display: none !important; }
   body.modo-cuatro footer button { padding: .35rem .5rem !important; font-size: .75rem !important; }
+  /* Todos contra todo: cada tarjeta = nombre y marcador a la izquierda, botones de anotar a la derecha */
+  body.modo-cuatro main { grid-template-rows: minmax(0,1fr) minmax(0,1fr) !important; }
+  body.modo-cuatro main > div[id^="card-team-"] { display: grid !important; grid-template-columns: minmax(0,1fr) 96px; grid-template-rows: minmax(0,1fr); column-gap: 8px; align-items: stretch; padding: 8px !important; }
+  body.modo-cuatro main > div[id^="card-team-"] > div:not(.absolute):not(.grid) { grid-column: 1; grid-row: 1; min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; }
+  body.modo-cuatro main > div[id^="card-team-"] > div.grid { grid-column: 2; grid-row: 1; display: grid !important; grid-template-columns: 1fr !important; grid-template-rows: 1fr 1fr; gap: 6px !important; min-height: 0; }
+  body.modo-cuatro main > div[id^="card-team-"] .tone-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: .72rem !important; padding: .25rem .2rem !important; min-height: 0; line-height: 1.1 !important; text-align: center; }
+  body.modo-cuatro main > div[id^="card-team-"] .tone-btn > span:first-child { display: none; }
 </style>
 </head>
 <body class="theme-colmado text-white selection:bg-amber-500 selection:text-slate-900">
@@ -349,6 +356,18 @@
 
     <!-- Contenedor Principal: la pizarra (solo se muestra en #pizarra) -->
     <div id="app-root" class="hidden max-w-6xl mx-auto px-3 sm:px-6 py-4 flex flex-col min-h-screen justify-between">
+        <!-- Barra superior de la pizarra: Inicio, Historial y switch de pantalla encendida -->
+        <div id="barra-pizarra" class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+                <button onclick="irInicio()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-sm font-extrabold active:scale-95 transition">🏠 Inicio</button>
+                <button onclick="openHistorial()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border border-amber-200 text-sm font-extrabold shadow active:scale-95 transition">📜 Historial</button>
+            </div>
+            <button id="btn-wakelock" onclick="toggleWakeLock()" role="switch" aria-checked="false" title="Mantener la pantalla encendida mientras juegas" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-xs font-extrabold text-slate-200 active:scale-95 transition">
+                <span id="wakelock-icon" aria-hidden="true">💡</span>
+                <span id="wakelock-label">Pantalla: Auto</span>
+                <span id="wakelock-track" aria-hidden="true" class="relative inline-block w-9 h-5 rounded-full bg-slate-600 transition"><span id="wakelock-knob" class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform"></span></span>
+            </button>
+        </div>
         
         <div class="mb-3">
             <button onclick="irInicio()" class="px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 font-extrabold text-sm border border-white/15 active:scale-95 transition">🏠 Inicio</button>
@@ -467,11 +486,6 @@
                 </div>
             </div>
 
-            <!-- Botón Pantalla Siempre Encendida (Wake Lock) -->
-            <button id="btn-wakelock" onclick="toggleWakeLock()" title="Mantener la pantalla encendida mientras juegas" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-extrabold border flex items-center justify-center gap-2 bg-slate-800/90 hover:bg-slate-700 text-slate-200 border-white/15 active:scale-95 transition">
-                <span id="wakelock-icon">💡</span>
-                <span id="wakelock-label">Pantalla: Auto</span>
-            </button>
         </section>
 
         <!-- MARCADOR PRINCIPAL (PIZARRA DE PUNTOS) -->
@@ -997,6 +1011,22 @@
         </div>
     </div>
 
+    <!-- MODAL: HISTORIAL DE LA PARTIDA (quién anotó, quitar o deshacer jugadas) -->
+    <div id="modal-historial" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-400/40 rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-black text-white">📜 Historial de la partida</h3>
+                <button onclick="closeModal('modal-historial')" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center font-bold" aria-label="Cerrar">✕</button>
+            </div>
+            <div id="hist-modal-sum" class="grid grid-cols-2 gap-2 mb-3"></div>
+            <div id="hist-modal-body" class="overflow-y-auto space-y-1.5 text-sm min-h-0"></div>
+            <div class="flex gap-2 mt-3">
+                <button onclick="undoLastMove()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-extrabold text-sm border border-white/15 active:scale-95 transition">↩ Deshacer última jugada</button>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-2">✖ quita una mano y los marcadores se recalculan.</p>
+        </div>
+    </div>
+
     <!-- MODAL 9: CONFIRMAR REINICIO TOTAL -->
     <div id="modal-confirm-hard" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-slate-900 border border-white/20 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
@@ -1427,14 +1457,14 @@
         function updateWakeLockUI() {
             const btn = document.getElementById('btn-wakelock');
             const label = document.getElementById('wakelock-label');
+            const track = document.getElementById('wakelock-track');
+            const knob = document.getElementById('wakelock-knob');
             if (!btn || !label) return;
-            if (state.keepScreenOn) {
-                btn.className = 'w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-extrabold border flex items-center justify-center gap-2 bg-amber-500/25 hover:bg-amber-500/35 text-amber-300 border-amber-400/50 active:scale-95 transition';
-                label.textContent = 'Pantalla: Siempre On';
-            } else {
-                btn.className = 'w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-extrabold border flex items-center justify-center gap-2 bg-slate-800/90 hover:bg-slate-700 text-slate-200 border-white/15 active:scale-95 transition';
-                label.textContent = 'Pantalla: Auto';
-            }
+            const on = !!state.keepScreenOn;
+            btn.setAttribute('aria-checked', String(on));
+            label.textContent = on ? 'Pantalla: Siempre On' : 'Pantalla: Auto';
+            if (track) track.className = 'relative inline-block w-9 h-5 rounded-full transition ' + (on ? 'bg-amber-500' : 'bg-slate-600');
+            if (knob) knob.style.transform = on ? 'translateX(16px)' : 'translateX(0)';
         }
 
         document.addEventListener('visibilitychange', async () => {
@@ -1941,6 +1971,7 @@ function startRematch() {
         }
 
         function renderAll() {
+            if (document.getElementById('modal-historial') && !document.getElementById('modal-historial').classList.contains('hidden')) renderHistorialModal();
             renderRoster();
             const cfgReset = document.getElementById('cfg-reset-open');
             if (cfgReset) cfgReset.checked = !!state.resetOnOpen;
@@ -2110,6 +2141,40 @@ function startRematch() {
                     ? state.roster.map((n, i) => `<span class="inline-flex items-center gap-1.5 bg-slate-800 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold">${escapeHTML(n)}<button onclick="removeRosterPlayer(${i})" class="text-rose-300 font-black px-1">✕</button></span>`).join('')
                     : '<span class="text-xs text-slate-400 italic">Aún no hay jugadores guardados.</span>';
             }
+        }
+
+        function openHistorial() {
+            renderHistorialModal();
+            openModal('modal-historial');
+        }
+
+        function renderHistorialModal() {
+            const sum = document.getElementById('hist-modal-sum');
+            const body = document.getElementById('hist-modal-body');
+            if (!sum || !body) return;
+            const nameOf = t => {
+                const input = document.querySelector('#card-team-' + t.toLowerCase() + ' input');
+                if (input && input.value.trim()) return input.value.trim();
+                const h = state.history.find(x => x.team === t);
+                return h ? h.teamName : ('Jugador ' + t);
+            };
+            sum.innerHTML = activeTeams().map(t => `
+                <div class="rounded-xl bg-slate-800/80 border border-white/10 p-2.5">
+                    <div class="text-xs text-slate-300 truncate">${escapeHTML(nameOf(t))}</div>
+                    <div class="text-2xl font-black">${state['score' + t]} <span class="text-xs font-bold text-slate-400">pts</span></div>
+                </div>`).join('');
+            if (state.history.length === 0) {
+                body.innerHTML = `<div class="text-slate-400 text-center py-4 italic">Aún no hay manos anotadas.</div>`;
+                return;
+            }
+            body.innerHTML = state.history.map(h => `
+                <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-800/70 border border-white/10 px-3 py-2">
+                    <div class="min-w-0">
+                        <div class="font-extrabold truncate">${escapeHTML(h.teamName)} <span class="text-emerald-300">+${h.points}</span></div>
+                        <div class="text-[11px] text-slate-400 truncate">${escapeHTML(h.note || '')} · total ${h.total ?? ''}</div>
+                    </div>
+                    <button onclick="deleteHand(${h.id})" aria-label="Quitar esta jugada" class="w-9 h-9 shrink-0 rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-200 font-black">✖</button>
+                </div>`).join('');
         }
 
         function openStats() {
@@ -2478,7 +2543,7 @@ function startRematch() {
         }
 
         document.addEventListener('click', (e) => {
-            ['modal-scorepad', 'modal-estilo', 'modal-cultura', 'modal-winner', 'modal-confirm-reset', 'modal-install-guide', 'modal-share-qr', 'modal-stats', 'modal-confirm-hard'].forEach(id => {
+            ['modal-scorepad', 'modal-estilo', 'modal-cultura', 'modal-winner', 'modal-confirm-reset', 'modal-install-guide', 'modal-share-qr', 'modal-stats', 'modal-historial', 'modal-confirm-hard'].forEach(id => {
                 const modal = document.getElementById(id);
                 if (modal && e.target === modal) {
                     closeModal(id);
