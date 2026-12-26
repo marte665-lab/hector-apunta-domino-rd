@@ -320,7 +320,7 @@
         <!-- Barra superior de la pizarra: Inicio, Historial y switch de pantalla encendida -->
         <div id="barra-pizarra" class="flex items-center justify-between gap-2 mb-2">
             <div class="flex items-center gap-2">
-                <button onclick="irInicio()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-sm font-extrabold active:scale-95 transition">🏠 Inicio</button>
+                <button onclick="irInicio()" class="ficha ficha-azul px-3 py-2 text-sm font-extrabold">🏠 Inicio</button>
                 <button onclick="openHistorial()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border border-amber-200 text-sm font-extrabold shadow active:scale-95 transition">📜 Historial</button>
             </div>
             <button id="btn-wakelock" onclick="toggleWakeLock()" role="switch" aria-checked="false" title="Mantener la pantalla encendida mientras juegas" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-xs font-extrabold text-slate-200 active:scale-95 transition">
@@ -328,10 +328,6 @@
                 <span id="wakelock-label">Pantalla: Auto</span>
                 <span id="wakelock-track" aria-hidden="true" class="relative inline-block w-9 h-5 rounded-full bg-slate-600 transition"><span id="wakelock-knob" class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform"></span></span>
             </button>
-        </div>
-        
-        <div class="mb-3">
-            <button onclick="irInicio()" class="px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 font-extrabold text-sm border border-white/15 active:scale-95 transition">🏠 Inicio</button>
         </div>
 
         <div class="mb-3">
