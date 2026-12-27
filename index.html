@@ -313,10 +313,12 @@
             <span class="block text-xl font-extrabold">📖 Reglas e historia</span>
             <span class="block text-sm font-semibold opacity-75 mt-1">Reglas de la calle y el diccionario</span>
         </button>
+
+        <button onclick="triggerPWAInstall()" class="w-full py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/15 font-extrabold text-sm active:scale-95 transition">📲 Instalar en la PC o el celular</button>
     </section>
 
     <!-- Contenedor Principal: la pizarra (solo se muestra en #pizarra) -->
-    <div id="app-root" class="hidden max-w-6xl mx-auto px-3 sm:px-6 py-4 flex flex-col min-h-screen justify-between">
+    <div id="app-root" class="hidden max-w-3xl mx-auto px-3 sm:px-6 py-4 flex flex-col min-h-screen justify-between">
         <!-- Barra superior de la pizarra: Inicio, Historial y switch de pantalla encendida -->
         <div id="barra-pizarra" class="flex items-center justify-between gap-2 mb-2">
             <div class="flex items-center gap-2">
