@@ -241,6 +241,20 @@
   #mesa-online .mo-btn.necesita { background: #ffd84a; color: #000; border: none; animation: mo-pulso 1.1s ease-in-out infinite; }
   @keyframes mo-pulso { 50% { transform: scale(1.06); } }
 
+  /* animaciones: ficha que entra a la mesa, reparto a la mano, brillo y lluvia al ganar */
+  @keyframes moEntra { from { opacity: 0; transform: translateY(-18px) scale(.6); } to { opacity: 1; transform: none; } }
+  @keyframes moReparte { from { opacity: 0; transform: translateY(28px) scale(.8); } to { opacity: 1; transform: none; } }
+  @keyframes moBrillo { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+  @keyframes moCae { to { transform: translateY(115vh) rotate(720deg); } }
+  #mesa-online .mo-entra { animation: moEntra .32s cubic-bezier(.2,1.4,.4,1) backwards; }
+  #mesa-online .mo-reparte { animation: moReparte .34s cubic-bezier(.2,1.3,.4,1) backwards; }
+  #mesa-online .mo-ganador.brillo { animation: moBrillo .9s cubic-bezier(.2,1.5,.4,1) both; }
+  .mo-lluvia { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 99999; }
+  .mo-lluvia span { position: absolute; top: -10vh; font-size: 22px; animation: moCae linear forwards; }
+  @media (prefers-reduced-motion: reduce) {
+    #mesa-online .mo-entra, #mesa-online .mo-reparte, #mesa-online .mo-ganador.brillo, .mo-lluvia span { animation: none !important; }
+  }
+
   /* ventanas (sala, configuración, resumen) */
   #mesa-online .mo-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.8); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
   #mesa-online .mo-modal.abierto { display: flex; }
@@ -2599,6 +2613,18 @@ function startRematch() {
     const VOL = { 'ficha-click': 0.45, 'aviso-turno': 0.6, 'pila-fichas-caen': 0.7, 'ganador': 0.85, 'celebracion': 0.8 };   // las que suenan seguido, más bajas
     try { const a = SONIDOS[nombre] || (SONIDOS[nombre] = new Audio('sounds/' + nombre + '.mp3')); a.volume = VOL[nombre] || 0.6; a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
   }
+  function lluvia() {
+    const cont = document.createElement('div'); cont.className = 'mo-lluvia'; document.body.appendChild(cont);
+    const emo = ['🎉', '🎊', '⭐', '🥳', '✨'];
+    for (let i = 0; i < 36; i++) {
+      const sp = document.createElement('span'); sp.textContent = emo[i % emo.length];
+      sp.style.left = (Math.random() * 100) + 'vw';
+      sp.style.animationDuration = (2.2 + Math.random() * 1.8) + 's';
+      sp.style.animationDelay = (Math.random() * 0.6) + 's';
+      cont.appendChild(sp);
+    }
+    setTimeout(() => cont.remove(), 4800);
+  }
   function golpe() {
     try { if (navigator.vibrate) navigator.vibrate([80, 40, 80]); } catch (e) {}
     sonar('ficha-click');
@@ -2683,7 +2709,7 @@ function startRematch() {
   window.__moTrazar = trazar;            // (para las pruebas)
 
   let TAB_ULT = null;                    // último tablero dibujado: se vuelve a dibujar si cambia el tamaño de la pantalla
-  function pintarTablero(tb, tab, centro) {
+  function pintarTablero(tb, tab, centro, desde = Infinity) {
     TAB_ULT = { tab, centro };
     const pos = trazar(tab, centro);
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
@@ -2694,6 +2720,7 @@ function startRematch() {
     const lien = document.createElement('div'); lien.className = 'mo-lienzo'; lien.style.setProperty('--u', u + 'px');
     tab.forEach((f, i) => {
       const p = pos[i], d = elFicha({ a: f[0], b: f[1] }, p.v ? 'vertical' : 'horizontal', p.first !== f[0]);
+      if (i >= desde) d.classList.add('mo-entra');
       d.style.left = (ox + Math.round((p.x - x0) * u)) + 'px'; d.style.top = (oy + Math.round((p.y - y0) * u)) + 'px';
       lien.appendChild(d);
     });
@@ -2850,6 +2877,7 @@ function startRematch() {
   const crear = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
 
   let ultPila = -1;
+  let ultTabKey = null, ultTabN = 0, ultHandKey = null, ultHandN = 0, ultHandStr = '';
   function renderOnline(st) {
     const eq = miEq(st), riv = 1 - eq, n = st.n, plural = st.modo === 'parejas';
     $('mo-sala-badge').textContent = 'Sala ' + st.codigo;
@@ -2897,7 +2925,9 @@ function startRematch() {
         : nombreDe(st, st.turno) + ' va a salir' + (st.salida ? ' con el ' + st.salida[0] + '-' + st.salida[1] : '') + '…', 'mo-vacia'));
       tb.lastChild.style.cssText = 'opacity:.7; margin:auto; text-align:center;';
     } else {
-      pintarTablero(tb, st.tablero, st.centro | 0);
+      const tabKey = st.codigo + ':' + st.mano_num;
+      pintarTablero(tb, st.tablero, st.centro | 0, tabKey === ultTabKey ? ultTabN : Infinity);
+      ultTabKey = tabKey; ultTabN = st.tablero.length;
     }
     if (ultLen >= 0 && st.tablero.length > ultLen) golpe();
     ultLen = st.tablero.length;
@@ -2920,8 +2950,12 @@ function startRematch() {
     // mi mano
     const mano = $('mo-mano'); mano.innerHTML = ''; $('mo-lados').classList.remove('visible');
     const fichas = st.mi_mano.slice().sort((x, y) => (x[0] + x[1]) - (y[0] + y[1]) || x[0] - y[0]);
-    fichas.forEach(f => {
-      const d = elFicha({ a: f[0], b: f[1] }, 'en-mano'); d.setAttribute('role', 'button'); d.setAttribute('aria-label', 'Ficha ' + f[0] + ' ' + f[1]);
+    const handKey = st.codigo + ':' + st.mano_num, handStr = fichas.map(f => f[0] + '-' + f[1]).join(',');
+    const reparte = handKey !== ultHandKey || fichas.length > ultHandN || (fichas.length === ultHandN && handStr !== ultHandStr);
+    ultHandKey = handKey; ultHandN = fichas.length; ultHandStr = handStr;
+    fichas.forEach((f, i) => {
+      const d = elFicha({ a: f[0], b: f[1] }, 'en-mano');
+      if (reparte) { d.classList.add('mo-reparte'); d.style.animationDelay = (i * 45) + 'ms'; } d.setAttribute('role', 'button'); d.setAttribute('aria-label', 'Ficha ' + f[0] + ' ' + f[1]);
       if (miTurno) d.classList.add(puedeJugar(st, f) ? 'jugable' : 'no-jugable');
       d.tabIndex = 0; d.onclick = () => jugarOnline(f);
       d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jugarOnline(f); } };
@@ -2962,6 +2996,8 @@ function startRematch() {
       gan.textContent = '🎉 ¡Gano ' + nombres.join(' y ') + '! ¡Yupiii!';
     } else { gan.textContent = '🤝 Empate: nadie se anota'; }
     gan.style.display = '';
+    gan.classList.remove('brillo'); void gan.offsetWidth; gan.classList.add('brillo');
+    if (fin && r.partida && r.partida.ganador === 'p' + (eq + 1)) lluvia();
     if (fin) sonar('ganador'); else sonar('celebracion');
     $('mo-res-texto').textContent = r.texto || '';
     $('mo-res-pts').textContent = (plural ? 'Nosotros ' : 'Tú ') + st.puntos['p' + (eq + 1)] + ' · ' + (plural ? 'Ellos ' : 'Rival ') + st.puntos['p' + (riv + 1)] + '  (meta ' + st.meta + ')';
