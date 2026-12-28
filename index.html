@@ -1145,6 +1145,7 @@
           <div class="mo-acc">
             <button class="mo-btn mo-primario" id="mo-btn-siguiente" onclick="moSiguiente()" style="display:none;">▶ Siguiente mano</button>
             <button class="mo-btn" id="mo-btn-repartir" onclick="moRepartir()">🎴 Repartir fichas</button>
+            <button class="mo-btn" id="mo-btn-barajar" onclick="moBarajar()" style="display:none;">🔀 Barajar fichas</button>
             <button class="mo-btn" id="mo-btn-pasar" onclick="moPasar()">✋ Pasar</button>
             <button class="mo-btn" onclick="moTabla()">💥 ¡Dar Tabla!</button>
           </div>
@@ -2795,7 +2796,7 @@ function startRematch() {
     llena: 'La mesa ya está llena.', en_juego: 'Esa mesa ya empezó. Solo pueden volver los que ya estaban sentados.',
     no_es_tu_turno: 'Todavía no es tu turno.', no_encaja: 'Esa ficha no encaja.', no_encaja_ese_lado: 'Esa ficha no encaja por ese lado.',
     elige_lado: 'Elige por qué lado la pegas.', tienes_ficha: 'Tienes ficha para jugar: no puedes pasar.', tienes_que_salir: 'Eres mano: tienes que poner una ficha.',
-    no_jugando: 'Ahora no se puede jugar.', no_miembro: 'Ya no estás en esa mesa.', no_tienes_esa_ficha: 'Esa ficha no está en tu mano.', no_aplica: 'Eso no se puede hacer ahora.'
+    no_jugando: 'Ahora no se puede jugar.', no_miembro: 'Ya no estás en esa mesa.', no_tienes_esa_ficha: 'Esa ficha no está en tu mano.', no_aplica: 'Eso no se puede hacer ahora.', ya_se_jugo: 'Ya se jugó una ficha: no se puede barajar.', lento: 'Espera un momento antes de barajar otra vez.'
   };
   const msgErr = r => {
     if (r && r.error === 'debes_salir_con_la_ficha_mayor' && r.ficha) return 'Tienes que salir con el ' + r.ficha[0] + '-' + r.ficha[1] + '.';
@@ -2930,6 +2931,8 @@ function startRematch() {
 
     // botones
     $('mo-btn-repartir').style.display = 'none';
+    const meta = st.meta || 200, nadieEnMeta = !Object.values(st.puntos || {}).some(v => v >= meta);
+    $('mo-btn-barajar').style.display = (online() && st.estado === 'jugando' && !st.tablero.length && nadieEnMeta) ? '' : 'none';
     const sig = $('mo-btn-siguiente'); sig.style.display = (st.estado === 'mano_terminada' || st.estado === 'terminada') ? '' : 'none';
     sig.textContent = st.estado === 'terminada' ? '🔁 Nueva partida' : '▶ Siguiente mano';
     $('mo-btn-pasar').classList.toggle('necesita', miTurno && st.tablero.length > 0 && !st.mi_mano.some(f => puedeJugar(st, f)));
@@ -3003,6 +3006,10 @@ function startRematch() {
     if (!st.tablero.length) return aviso('Eres mano: tienes que poner una ficha.');
     if (st.mi_mano.some(f => puedeJugar(st, f))) return aviso('Tienes ficha para jugar: no puedes pasar.');
     llamar('dom_pasar', { p_token: TOKEN, p_codigo: SALA });
+  };
+  window.moBarajar = () => {
+    if (!online()) return;
+    llamar('dom_barajar', { p_token: TOKEN, p_codigo: SALA });
   };
   window.moSiguiente = async () => {
     const st = ST; if (!st || !SALA) return;
