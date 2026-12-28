@@ -1160,6 +1160,7 @@
             <button class="mo-btn mo-primario" id="mo-btn-siguiente" onclick="moSiguiente()" style="display:none;">▶ Siguiente mano</button>
             <button class="mo-btn" id="mo-btn-repartir" onclick="moRepartir()">🎴 Repartir fichas</button>
             <button class="mo-btn" id="mo-btn-barajar" onclick="moBarajar()" style="display:none;">🔀 Barajar fichas</button>
+            <button class="mo-btn" id="mo-btn-maquina" onclick="moMaquina()">🤖 Contra la máquina</button>
             <button class="mo-btn" id="mo-btn-pasar" onclick="moPasar()">✋ Pasar</button>
             <button class="mo-btn" onclick="moTabla()">💥 ¡Dar Tabla!</button>
           </div>
@@ -2542,6 +2543,7 @@ function startRematch() {
             renderAll();
         });
     </script>
+<script src="motor.js"></script>
 <script id="mesa-online-js">
 /* ===== Mesa RD Online =====
    · Práctica solo (sin conexión): repartir 7 fichas y jugarlas.
@@ -2813,6 +2815,8 @@ function startRematch() {
   let TOKEN = leer(LSO.token);                                   // identidad secreta de ESTE celular (no se comparte)
   if (!TOKEN || TOKEN.length < 40) { TOKEN = nuevoToken(); guardar(LSO.token, TOKEN); }
 
+  const LOCAL_COD = 'LOCAL';               // partida contra la máquina: no usa internet ni se guarda en este celular
+  let MAQ = null, maqTimer = null;         // estado del motor local (motor.js) y temporizador de la jugada de la máquina
   let SALA = null, ST = null, version = -1, timer = null, errores = 0, seq = 0, ultLen = -1, ultMiTurno = false, ultimoResumen = '', enviando = false;
   const online = () => !!SALA;
 
@@ -2831,6 +2835,7 @@ function startRematch() {
   };
 
   async function rpc(fn, args) {
+    if (SALA === LOCAL_COD) return localRpc(fn, args);
     if (!MESA_SUPABASE_URL || !MESA_SUPABASE_KEY) return { ok: false, error: 'sin_config' };
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
     const t = ctl ? setTimeout(() => ctl.abort(), 12000) : null;
@@ -2880,7 +2885,7 @@ function startRematch() {
   let ultTabKey = null, ultTabN = 0, ultHandKey = null, ultHandN = 0, ultHandStr = '';
   function renderOnline(st) {
     const eq = miEq(st), riv = 1 - eq, n = st.n, plural = st.modo === 'parejas';
-    $('mo-sala-badge').textContent = 'Sala ' + st.codigo;
+    $('mo-sala-badge').textContent = st.codigo === LOCAL_COD ? 'Contra la máquina' : 'Sala ' + st.codigo;
     $('mo-ronda').textContent = st.estado === 'esperando' ? 'En espera' : 'Mano ' + st.mano_num;
     document.querySelectorAll('#mesa-online .mo-meta').forEach(el => { el.textContent = st.meta; });
     $('mo-eq1').textContent = plural ? 'Nosotros (tú y tu pareja)' : 'Tú'; $('mo-eq2').textContent = plural ? 'Ellos (rivales)' : 'Rival';
@@ -3066,6 +3071,7 @@ function startRematch() {
     $('mo-lobby-codigo').textContent = SALA || '';
   }
   function entrar(cod) {
+    MAQ = null; clearTimeout(maqTimer); maqTimer = null;
     SALA = cod; guardar(LSO.sala, cod); version = -1; ST = null; errores = 0; ultLen = -1; ultMiTurno = false; ultimoResumen = '';
     window.moModal('mo-lobby', false);
     if (HASH_MESA.test(location.hash) && location.hash !== '#mesa') history.replaceState(null, '', location.pathname + location.search + '#mesa');
@@ -3077,7 +3083,7 @@ function startRematch() {
     $('mo-pts-p1').textContent = '0'; $('mo-pts-p2').textContent = '0'; $('mo-zap1').textContent = '0'; $('mo-zap2').textContent = '0';
     $('mo-eq1').textContent = 'Pareja 1 (Tú)'; $('mo-eq2').textContent = 'Pareja 2 (Rivales)';
     $('mo-aviso').textContent = 'Practicando solo. Para jugar con tus amigos toca el globo de arriba (Sala Online).';
-    $('mo-btn-repartir').style.display = ''; $('mo-btn-siguiente').style.display = 'none'; $('mo-btn-pasar').classList.remove('necesita');
+    $('mo-btn-repartir').style.display = ''; $('mo-btn-maquina').style.display = ''; $('mo-btn-siguiente').style.display = 'none'; $('mo-btn-pasar').classList.remove('necesita');
     $('mo-lados').classList.remove('visible'); window.moModal('mo-resumen', false);
     window.moConfig(); dibujar(); estado(P.activo ? 'Práctica: toca una ficha' : 'Esperando jugadores...');
   }
@@ -3104,8 +3110,66 @@ function startRematch() {
       entrar(r.codigo);
     } finally { b.disabled = false; }
   };
+  /* ---------- contra la máquina (sin internet): mismas reglas que la mesa en línea ---------- */
+  function localRpc(fn, a) {
+    if (!MAQ) return { ok: false, error: 'no_miembro' };
+    if (fn === 'dom_estado') {
+      if (a && a.p_version != null && a.p_version === MAQ.version) return { ok: true, igual: true, version: MAQ.version };
+      return Motor.snapshot(MAQ, 0);
+    }
+    if (fn === 'dom_salir') { cerrarMaquina(); return { ok: true }; }
+    let r;
+    if (fn === 'dom_jugar') r = Motor.jugar(MAQ, 0, a.p_a, a.p_b, a.p_lado);
+    else if (fn === 'dom_pasar') r = Motor.pasar(MAQ, 0);
+    else if (fn === 'dom_barajar') r = Motor.barajar(MAQ, 0);
+    else if (fn === 'dom_siguiente') r = Motor.siguiente(MAQ);
+    else if (fn === 'dom_nueva_partida') r = Motor.nuevaPartida(MAQ);
+    else return { ok: false, error: 'no_aplica' };
+    if (r.ok) maqProgramar();
+    return r;
+  }
+  function maqProgramar() {
+    clearTimeout(maqTimer); maqTimer = null;
+    if (MAQ && MAQ.estado === 'jugando' && MAQ.turno === 1) maqTimer = setTimeout(maqPaso, 900);
+  }
+  function maqPaso() {
+    maqTimer = null;
+    if (SALA !== LOCAL_COD || !MAQ || MAQ.estado !== 'jugando' || MAQ.turno !== 1) return;
+    const j = Motor.elegirMaquina(MAQ, 1);
+    if (j.accion === 'jugar') Motor.jugar(MAQ, 1, j.a, j.b, j.lado); else Motor.pasar(MAQ, 1);
+    refrescar(true);
+    maqProgramar();
+  }
+  function empezarMaquina(conPila) {
+    if (online()) return aviso('Sal primero de la mesa en línea.');
+    MAQ = Motor.nueva({ conPila });
+    SALA = LOCAL_COD; ST = null; version = -1; errores = 0; ultLen = -1; ultMiTurno = false; ultimoResumen = ''; ultPila = -1;
+    ultHandKey = null; ultTabKey = null;
+    $('mo-lados').classList.remove('visible');
+    $('mo-btn-maquina').style.display = 'none';
+    $('mo-aviso').textContent = 'Partida contra la máquina, sin internet. Para jugar con amigos, sal de aquí y entra a una Sala Online.';
+    refrescar(true);
+    maqProgramar();
+  }
+  function cerrarMaquina() {
+    clearTimeout(maqTimer); maqTimer = null; MAQ = null;
+    SALA = null; ST = null;
+    resetVista();
+    aviso('Partida contra la máquina cerrada.');
+  }
+  window.moMaquina = () => {
+    if (online()) return aviso('Sal primero de la mesa en línea.');
+    const c = $('mo-lados'); c.innerHTML = '';
+    [['Con pila de 14 fichas', true], ['Sin pila (7 fichas cada uno)', false]].forEach(([t, p]) => {
+      const b = document.createElement('button'); b.className = 'mo-btn mo-primario'; b.textContent = t;
+      b.onclick = () => { c.classList.remove('visible'); empezarMaquina(p); }; c.appendChild(b);
+    });
+    c.classList.add('visible'); estado('Elige cómo jugar contra la máquina');
+  };
+
   window.moSalir = async () => {
     const cod = SALA; if (!cod) return;
+    if (cod === LOCAL_COD) { cerrarMaquina(); return; }
     if (ST && ST.estado !== 'esperando' && !confirm('La partida ya empezó. Puedes volver a entrar con el mismo código desde este celular. ¿Salir de la mesa?')) return;
     await rpc('dom_salir', { p_token: TOKEN, p_codigo: cod });
     salirLocal(); window.moModal('mo-lobby', false); aviso('Saliste de la mesa.');
