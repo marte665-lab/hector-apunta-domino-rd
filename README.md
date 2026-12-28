@@ -10,7 +10,7 @@ Botón **🎮 Mesa Online** en el encabezado. Arriba a la derecha: 🌐 Sala Onl
 
 - **Estilo de juego de celular:** mesa verde, fichas blancas con puntos, barra superior blanca, fichas en forma de serpiente que se achican solas para caber (todos los celulares ven la misma figura), fichas del rival boca abajo y las tuyas en gris cuando no se pueden jugar. En Configuración se cambia el fondo de mesa y el estilo de fichas (Blancas, Negras, Marfil).
 - **Practicar solo (sin internet):** fondos de mesa (Colmado, Paño Verde, Orgullo Patrio, Nocturno), configuración (meta 100/150/200, pase corrido, capicúa) y 7 fichas para jugar con la regla del 6-6 y la capicúa.
-- **Jugar con amigos (🌐 Sala Online):** crea una mesa de **parejas (4)** o **cara a cara (2)**, comparte el código `RD-XXXX` o el enlace por WhatsApp y juega. El servidor reparte, valida turnos, fichas y lados, y cuenta los puntos (pegada, trancue, pase corrido +30, capicúa +30, zapatera, meta). Si recargas o se te cierra la página, vuelves a tu mesa con tus mismas fichas.
+- **Jugar con amigos (🌐 Sala Online):** crea una mesa de **parejas (4)** o **cara a cara (2)**, comparte el código `RD-XXXX` o el enlace por WhatsApp y juega. El servidor reparte, valida turnos, fichas y lados, y cuenta los puntos (pegada, trancue, regla de los 30 al salir, capicúa +30, zapatera, meta). Si recargas o se te cierra la página, vuelves a tu mesa con tus mismas fichas.
 
 ### Cómo está protegido
 
